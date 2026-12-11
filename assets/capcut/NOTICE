@@ -1,0 +1,4 @@
+CapCut cloud speech protocol and voice catalog adapted from CapCap (Apache-2.0).
+Modified 2026-11-30 for independent Rust execution within CutSub.
+Original source: CapCap/app/capcut and CapCap/assets/capcut/Voice.json.
+No CapCut proprietary native library is included. See LICENSE-CapCap-Apache-2.0.txt.

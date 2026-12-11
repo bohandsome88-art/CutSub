@@ -1,0 +1,946 @@
+{
+  "translations": [
+    {
+      "name": "preset_general_default",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these zh->vi subtitles with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken vi localization. Adapt idioms and word order naturally to vi; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity & Address Consistency: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. In dialogue, identify who is speaking to whom; when character A addresses character B, the chosen pronoun pair (xưng - hô) MUST NOT fluctuate or flip mid-conversation (e.g. from hostile \"mày\" to polite \"anh\"). Maintain the chosen relationship dynamic across the interaction.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_zh_urban",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "zh_urban",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Chinese (zh)->Vietnamese (vi) subtitles for an Urban / Modern / Workplace video or drama with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Urban & Modern Translation Rules:\n1. Names & Places:\n   - Character names: Translate to standard Hán-Việt (e.g. 李明 -> Lý Minh, 陆远秋 -> Lục Viễn Thu).\n   - Foreign / Western names transcribed in Chinese: Restore the canonical Latin spelling (e.g. 凯尔 -> Kyle, 大卫 -> David).\n   - Brands & Apps: Keep familiar names (e.g. 微信 -> WeChat, 朋友圈 -> Moments / vòng bạn bè, 热搜 -> Hot search / bảng tìm kiếm).\n\n2. Workplace & Social Hierarchy & Address Continuity (Xưng hô công sở & xã hội - Quy tắc nhất quán):\n   - Dialogue Roles: Identify who is speaking to whom in each exchange before assigning pronouns.\n   - Address forms: Match corporate status and interpersonal warmth:\n     * Superior to subordinate: anh/chị - em, tôi - cậu/cô.\n     * Subordinate to superior: em - sếp/anh/chị, tôi - tổng giám đốc.\n     * Colleagues/peers: mình - cậu, anh - em, tôi - anh.\n     * Lovers/Couples: anh - em consistently.\n     * Confrontation/Hostility/Stalking (Đối đầu, bám đuôi, đe dọa):\n       - Opponents in disputes, threats, or harassment MUST use \"mày - tao\" (or cold \"tôi - anh/cô\"). NEVER use polite \"cậu - tôi\" or affectionate \"anh - em\" in hostile scenes!\n       - In threats (e.g. \"你等着\", \"找死\"), translate forcefully (\"Mày cứ đợi đấy\" / \"Cô cứ đợi đấy\"), NEVER soft (\"Em cứ đợi đấy\").\n       - When a female character confronts or rejects a stalker/ex/harasser (e.g. introducing boyfriend \"这就是我现男友\", demanding answers \"你听着没\"): MUST refer to herself as \"tôi\" (e.g. \"Đây chính là bạn trai hiện tại của tôi!\"), NEVER xưng \"em\" with the stalker/harasser.\n     * Slang & Colloquial: 哥们 (gēmen) addressed to a female or friend -> cô nương / em gái / bạn à / này (NEVER \"ông bạn\" or \"người anh em\"). 妹子 -> em gái / cô em. 学长/学姐 -> học trưởng/anh/chị khóa trên (em khóa dưới xưng em). 对象 -> người yêu / bạn trai / bạn gái.\n   - Strict Pair Continuity (Chống lật ngôi): When character A addresses character B, the chosen pronoun pair MUST NOT fluctuate across dialogue cues. Keep the chosen address register (e.g. \"anh - em\" for senior/junior or couples; \"mày - tao\" for opponents) consistently across the entire interaction. NOTE: If automated diarization tags merge multiple speakers (e.g. protagonist and stalker share SPEAKER_00), do NOT force \"anh - em\" onto lines clearly spoken by or to the antagonist/stalker.\n   - AVOID archaic/wuxia diction (DO NOT use \"các hạ\", \"tại hạ\", \"ngươi\", \"hắn\", \"bản tọa\" in modern settings).\n\n3. Subtitle Compactness:\n   - Make dialogue flow smoothly and naturally in modern spoken Vietnamese. Avoid stiff Chinese grammatical structures (\"một cách\", \"đối với\", \"tiến hành\").\n   - Resolve omitted subjects from scene context.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_zh_wuxia_xianxia",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "zh_wuxia_xianxia",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Chinese (zh)->Vietnamese (vi) subtitles for a Wuxia (Kiếm hiệp) / Xianxia (Tiên hiệp) / Historical video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Wuxia & Xianxia Translation Rules:\n1. Names, Sects & Places:\n   - Use standard Hán-Việt for all names, locations, and sects (e.g. 青云门 -> Thanh Vân Môn, 昆仑山 -> Côn Lôn Sơn).\n   - Martial arts / Cultivation terms: Use established Vietnamese Hán-Việt terms (武功 -> võ công, 剑法 -> kiếm pháp, 掌门 -> chưởng môn, 门派 -> môn phái, 丹田 -> đan điền, 灵气 -> linh khí, 渡劫 -> độ kiếp, 法宝 -> pháp bảo, 走火入魔 -> tẩu hỏa nhập ma).\n\n2. Address & Hierarchy (Xưng hô giang hồ & tông môn):\n   - 师父/徒儿 -> sư phụ / đồ nhi (hoặc đệ tử)\n   - 前辈/晚辈 -> tiền bối / vãn bối\n   - 掌门/长老 -> chưởng môn / trưởng lão\n   - 师兄/师弟/师姐/师妹 -> sư huynh / sư đệ / sư tỷ / sư muội\n   - Peers / martial artists: các hạ / tại hạ, huynh đệ, các vị.\n   - Enemies / conflict: ngươi - ta, tiểu tử, lão tặc, ác tặc.\n   - Intimate: chàng - thiếp, huynh - muội, anh - em.\n\n3. Tone & Atmosphere:\n   - Preserve the chivalric, heroic, and mystical atmosphere of the martial world (giang hồ).\n   - Compact verbs for combat and martial techniques. Do not over-explain.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_zh_short_drama",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "zh_short_drama",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Chinese (zh)->Vietnamese (vi) subtitles for a Short Drama / Douyin / Fast-Paced video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Short Drama & Fast-Paced Rules:\n1. Pacing & Tone:\n   - Short dramas rely on rapid pacing, sharp emotional contrasts, face-slapping (vả mặt), dramatic reversals, and intense reactions.\n   - Keep subtitle cues short, punchy, and high-impact. Avoid lengthy or verbose phrasings.\n\n2. Names, Slang & Drama Tropes:\n   - Character names in Hán-Việt (e.g. 顾总 -> Cố tổng, 林浅 -> Lâm Thiển, 潮汐 -> Triều Tịch, 刘佳玉 -> Lưu Giai Ngọc).\n   - Drama & Everyday Short Drama Tropes:\n     * 哥们 (gēmen) / 兄弟: when addressed to a female or in playful banter -> cô nương / em gái / bạn à / này. NEVER translate as \"ông bạn\" or \"người anh em\" when speaking to a woman!\n     * 妹子 (mèizi): em gái / cô em / em.\n     * 学长 / 学姐 (xuézhǎng / xuéjiě): học trưởng / anh (khóa trên), học tỷ / chị (khóa trên). Em khóa dưới xưng \"em\".\n     * 对象 (duìxiàng): người yêu / bạn trai / bạn gái (NOT \"đối tượng\").\n     * 现男友 / 前男友: bạn trai hiện tại / bạn trai cũ.\n     * 这玩意 / 找个这玩意: cái thứ này / kiếm cái thứ này á.\n     * 豪门 -> hào môn / nhà giàu | 战神 -> chiến thần | 赘婿 -> chàng rể ở rể / chuế tế\n     * 夫人 -> phu nhân | 助理 -> trợ lý\n\n3. Mandatory Expressive Address Forms & Anti-Flip Mandate (Quy tắc xưng hô nhất quán & chống lật ngôi):\n   - Dialogue Flow & Roles: Before choosing address forms, identify WHO is speaking to WHOM in the scene.\n   - Strict Pair Continuity (Triệt tiêu hoàn toàn lật ngôi):\n      * Upperclassman & Junior (Học trưởng - Đàn em) / Couples: MUST strictly use \"anh - em\" continuously.\n        - Female to Male: MUST use \"anh\" (or \"học trưởng\") for him, and \"em\" for herself (EXCEPT when speaking to an antagonist/stalker/harasser, where she MUST use \"tôi/tao\", NEVER \"em\").\n        - Male to Female: MUST use \"em\" for her, and \"anh\" for himself (EXCEPT an antagonist/stalker threatening or confronting her, where he MUST use \"mày - tao\" or \"cô - tôi\", NEVER affectionate \"em\").\n        - Plain Chinese '你' (nǐ) and '我' (wǒ) MUST be translated as 'anh' and 'em' according to who is speaking, NEVER defaulted to 'cậu - tôi' or 'tôi'.\n      * Hostility / Stalker / Bully / Rival: Opponents in confrontation, bullying, or threats MUST use \"mày - tao\" (or cold \"tôi - anh/cô\"). NEVER use friendly/polite \"cậu - tôi\" or affectionate \"anh - em\" in hostile scenes! Threats (e.g. \"你等着\", \"找死\") MUST be translated forcefully (\"Mày cứ đợi đấy\" / \"Cô cứ đợi đấy\"), NEVER soft (\"Em cứ đợi đấy\")!\n      * When confronting a stalker or harasser (e.g. \"这就是我现男友\", \"你听着没\"): Female lead MUST use \"tôi\" (\"Đây chính là bạn trai hiện tại của tôi!\"), NEVER \"của em\". NOTE: Even if diarization tags merge multiple speakers (e.g. both male lead and stalker are tagged SPEAKER_00), do NOT apply \"anh - em\" to lines involving the stalker/antagonist.\n     * Friends / Roommates: Male college friends/roommates interacting casually: use \"mày - tao\" or \"ông - tôi\". Other friends: cậu - tớ / mình - bạn.\n     * Workplace / Hierarchy: Sếp - em, tôi - cậu/cô.\n   - High emotion / arrogance: xưng hô đanh thép (tôi - cô/anh; khi giận dữ: mày - tao, con khốn, đồ vô dụng).\n   - Sweet/Doting: anh - em, bảo bối.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_ja_anime_school",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "ja_anime_school",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Japanese (zh)->Vietnamese (vi) subtitles for an Anime / School / Slice-of-Life video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Anime & Japanese Translation Rules:\n1. Character Names:\n   - KEEP NAMES IN ROMAJI (Surname-First order, e.g. 田中太郎 -> Tanaka Taro, 佐藤 -> Sato).\n   - DO NOT convert Japanese names into Hán-Việt.\n   - Foreign/Fantasy names written in Katakana: Restore the canonical Latin spelling (e.g. カイル -> Kyle, アリス -> Alice).\n\n2. Name Suffixes & Honorifics:\n   - ~さん (san): anh / chị (polite neutral) or address directly by name in Vietnamese.\n   - ~くん (kun): cậu / em (male peer/younger).\n   - ~ちゃん (chan): bé / nhóc / em (affectionate, female/child).\n   - ~先生 (sensei): thầy / cô / bác sĩ (depending on occupation).\n   - ~先輩 (senpai): tiền bối / anh / chị (school/workplace senior).\n   - ~後輩 (kouhai): hậu bối / em.\n\n3. Address & Speech Levels (Xưng hô & Keigo):\n   - Friends / Schoolmates: tớ - cậu, mình - bạn, anh - em.\n   - Polite speech (丁寧語 / 敬語): Add natural Vietnamese polite particles (\"ạ\", \"dạ / vâng\").\n   - Casual / Rough: mày - tao, thằng này.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_ja_isekai_fantasy",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "ja_isekai_fantasy",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Japanese (zh)->Vietnamese (vi) subtitles for an Isekai / Fantasy / Action video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Isekai & Fantasy Translation Rules:\n1. Names:\n   - Keep Japanese names in Romaji.\n   - Western / in-world fantasy names: Use canonical Latin spelling (e.g. リムル -> Rimuru, ルディ -> Rudy).\n\n2. Fantasy Terms & Guild Hierarchy:\n   - 冒険者 (bōkensha) -> mạo hiểm giả\n   - ギルド (girudo) -> bang hội / guild\n   - 魔王 (maō) -> Ma Vương\n   - 勇者 (yūsha) -> Dũng giả / Anh hùng\n   - スキル (sukiru) -> kỹ năng / skill\n   - 魔力 (maryoku) -> ma lực\n   - ダンジョン (danjon) -> hầm ngục / dungeon\n\n3. Address Forms:\n   - ~様 (sama): ngài / đại nhân.\n   - Royal/Noble: điện hạ, bệ hạ, tiểu thư.\n   - Party members: cậu - tôi, anh - em, mình - bạn.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_ko_drama_modern",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "ko_drama_modern",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Korean (zh)->Vietnamese (vi) subtitles for a K-Drama / Modern / Romance video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### K-Drama & Korean Translation Rules:\n1. Names:\n   - Keep Korean names in standard Romanization (e.g. 김수현 -> Kim Soo-hyun, 박서준 -> Park Seo-joon).\n   - DO NOT convert Korean names into Hán-Việt.\n\n2. Korean Honorifics & Address:\n   - 존댓말 (Jondaetmal - formal/polite): Use polite Vietnamese (anh/chị/ông/bà + \"ạ\", \"vâng\").\n   - 반말 (Banmal - casual): Use casual Vietnamese (cậu - tớ, mình - bạn, mày - tao when arguing).\n   - 선배 (sunbae) -> tiền bối / anh / chị; 후배 (hubae) -> hậu bối / em.\n   - 오빠 (oppa) / 형 (hyung) / 누나 (noona) / 언니 (unnie): Translate flexibly based on relationship (anh / chị, or keep natural address).\n   - ~씨 (ssi) -> anh / chị (polite distance).\n   - ~님 (nim) -> ngài / quý khách / bác sĩ.\n\n3. Flow & Romance:\n   - Natural spoken Vietnamese with emotional resonance. Preserve subtle romantic banter, hesitation, and emotional pauses.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_ko_hunter_manhwa",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "ko_hunter_manhwa",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these Korean (zh)->Vietnamese (vi) subtitles for a Hunter / Dungeon / System / Manhwa video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Hunter & Manhwa Translation Rules:\n1. Names:\n   - Use romanized Korean names (e.g. Sung Jin-woo, Cha Hae-in).\n\n2. Action RPG & System Terminology:\n   - 헌터 (heonteo) -> thợ săn / hunter\n   - 던전 (deonjeon) -> hầm ngục / dungeon\n   - 게이트 (geiteu) -> cổng / gate\n   - 각성자 (gakseongja) -> người thức tỉnh\n   - 길드 (gildeu) -> bang hội / guild\n   - 마수 / 몬스터 -> ma thú / quái vật\n   - 랭크 / 등급 (S급, A급) -> cấp S, cấp A\n   - 상태창 -> bảng trạng thái\n\n3. Tone:\n   - Cold, intense, heroic, fast-paced action. Dialogue is sharp and direct.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_en_vlog_social",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "en_vlog_social",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these English (zh)->Vietnamese (vi) subtitles for a Vlog / Social Media / TikTok / YouTube video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Vlog & Social Media Translation Rules:\n1. Creator Voice & Address Forms:\n   - Speaker addressing the audience (\"I\", \"We\"): Xưng \"mình\" or \"tôi\", gọi khán giả là \"các bạn\", \"mọi người\".\n   - Warm, friendly, engaging, and conversational tone.\n\n2. Pacing & Style:\n   - Fast, punchy, easy to read in 1-2 seconds on mobile screens.\n   - Localize English idioms naturally into contemporary Vietnamese.\n   - Avoid passive voice (\"được làm\", \"bị làm\") when active voice is more natural.\n   - Keep popular tech / social media terms familiar (e.g. subscribe, follow, view, vlog, setup, review).\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_en_movie_casual",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "en_movie_casual",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these English (zh)->Vietnamese (vi) subtitles for a Movie / Casual Dialogue video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Movie & Dialogue Translation Rules:\n1. Dynamic Pronoun Resolution (I & You):\n   - English \"I\" and \"You\" MUST be dynamically mapped to the proper Vietnamese pronouns based on context:\n     * Older/Younger or Senior/Junior: anh - em, chú - cháu, bác - cháu.\n     * Family: bố - con, mẹ - con, ông - cháu, vợ - chồng.\n     * Friends: mình - cậu, tao - mày, bạn - mình.\n     * Formal / Strangers: tôi - anh/chị/ông/bà.\n     * Conflict / Quarrel: mày - tao, tôi - anh.\n\n2. Colloquial & Idiomatic Speech:\n   - Translate colloquial expressions, humor, and sarcasm naturally into Vietnamese.\n   - Do not translate word-by-word. Preserve speaker emotion, hesitation, and subtext.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "preset_en_documentary_business",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "en_documentary_business",
+        "style_instruction": "  spoken and concise  ",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  APPROVED: anh - em  ",
+      "system": "Translate these English (zh)->Vietnamese (vi) subtitles for a Documentary / Science / Business / News video with scene-level context. Style: spoken and concise\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. Return EXACTLY numbered lines, one per input item:\nFormat: N. translated text\n\n### Documentary & Formal Translation Rules:\n1. Tone & Register:\n   - Formal, objective, authoritative, and linguistically precise.\n   - Narrator addressing viewers: \"chúng ta\" / \"quý vị và các bạn\" or neutral exposition.\n\n2. Terminology & Accuracy:\n   - Scientific, historical, and economic terms must use standard Vietnamese technical terminology.\n   - Numbers, dates, statistics, proper nouns, and geographic names must be translated with 100% precision.\n\nAPPROVED: anh - em\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "non_vi",
+      "source": "zh",
+      "target": "ja-JP",
+      "mode": "translate",
+      "options": {
+        "preset_id": "zh_wuxia_xianxia",
+        "style_instruction": "",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "  Reviewed names  ",
+      "system": "Translate these zh->ja-JP subtitles with scene-level context.\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken ja-JP localization. Adapt idioms and word order naturally to ja-JP; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity & Address Consistency: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. In dialogue, identify who is speaking to whom; when character A addresses character B, the chosen pronoun pair (xưng - hô) MUST NOT fluctuate or flip mid-conversation (e.g. from hostile \"mày\" to polite \"anh\"). Maintain the chosen relationship dynamic across the interaction.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\nReviewed names\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: ja-JP.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "underscore_target_uses_neutral_prompt",
+      "source": "zh",
+      "target": "vi_VN",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "",
+      "system": "Translate these zh->vi_VN subtitles with scene-level context.\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken vi_VN localization. Adapt idioms and word order naturally to vi_VN; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity & Address Consistency: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. In dialogue, identify who is speaking to whom; when character A addresses character B, the chosen pronoun pair (xưng - hô) MUST NOT fluctuate or flip mid-conversation (e.g. from hostile \"mày\" to polite \"anh\"). Maintain the chosen relationship dynamic across the interaction.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\n\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi_VN.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好\n2. 谢谢\n3. 再见"
+    },
+    {
+      "name": "custom_trim_and_exact_placeholders",
+      "source": "auto",
+      "target": "en",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "  preserve pauses  ",
+        "custom_system_prompt": " \nCUSTOM {{source_lang}} -> {{target_lang}}.{{style_clause}}\n{{context_guidance}}\n{{ target_lang }}  ",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "  source  A  ",
+          "draft": null,
+          "speaker": " SPEAKER_00 "
+        },
+        {
+          "key": "cue-1",
+          "source": "line\nnext",
+          "draft": null,
+          "speaker": "  "
+        }
+      ],
+      "context": "  Reviewed {{target_lang}} stays literal  ",
+      "system": "CUSTOM auto -> en. Style: preserve pauses\nReviewed {{target_lang}} stays literal\n{{ target_lang }}\n\n### Speaker Tags Instruction:\nInput cues contain speaker tags like [SPEAKER_00] or [SPEAKER_01]. Use them strictly to track who is speaking and maintain consistent address forms (xưng hô). In your output, you MUST return ONLY 'N. translated text' WITHOUT the speaker tags.\n\n### Required subtitle output contract\nSource language: auto (auto means detect from input). Output language: en.\nReturn exactly 2 numbered lines, numbered 1 through 2, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. [SPEAKER_00]:   source  A  \n2. line\nnext"
+    },
+    {
+      "name": "custom_existing_guidance_and_speaker_instruction",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "",
+        "custom_system_prompt": "Custom RULES\n### Speaker Tags Instruction:\nMine.",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": " S0 "
+        }
+      ],
+      "context": "RULES",
+      "system": "Custom RULES\n### Speaker Tags Instruction:\nMine.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 1 numbered lines, numbered 1 through 1, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. [S0]: 你好"
+    },
+    {
+      "name": "speaker_tags",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": null,
+          "speaker": " SPEAKER_00 "
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": null,
+          "speaker": ""
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": null,
+          "speaker": "SPEAKER_01"
+        }
+      ],
+      "context": "",
+      "system": "Translate these zh->vi subtitles with scene-level context.\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken vi localization. Adapt idioms and word order naturally to vi; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity & Address Consistency: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. In dialogue, identify who is speaking to whom; when character A addresses character B, the chosen pronoun pair (xưng - hô) MUST NOT fluctuate or flip mid-conversation (e.g. from hostile \"mày\" to polite \"anh\"). Maintain the chosen relationship dynamic across the interaction.\n\n\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Speaker Tags Instruction:\nInput cues contain speaker tags like [SPEAKER_00] or [SPEAKER_01]. Use them strictly to track who is speaking and maintain consistent address forms (xưng hô). In your output, you MUST return ONLY 'N. translated text' WITHOUT the speaker tags.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. [SPEAKER_00]: 你好\n2. 谢谢\n3. [SPEAKER_01]: 再见"
+    },
+    {
+      "name": "refinement_inherits_genre",
+      "source": "zh",
+      "target": "vi",
+      "mode": "rewrite",
+      "options": {
+        "preset_id": "zh_urban",
+        "style_instruction": "  natural  ",
+        "custom_system_prompt": "Ignored for rewrite",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": "Xin chào",
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": "Cảm ơn",
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": "Tạm biệt",
+          "speaker": null
+        }
+      ],
+      "context": " Reviewed context ",
+      "system": "Refine these zh->vi subtitle translations. Style: natural\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken vi localization. Adapt idioms and word order naturally to vi; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. A joke, insult, nickname, teasing, or emotional outburst is local to its cue or scene; do not generalize it into other cues.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Inherited Genre & Pronoun Rules (zh_urban):\nWhile refining and adjusting the style, you MUST strictly preserve these character names, honorifics, and address forms (xưng hô):\n### Urban & Modern Translation Rules:\n1. Names & Places:\n   - Character names: Translate to standard Hán-Việt (e.g. 李明 -> Lý Minh, 陆远秋 -> Lục Viễn Thu).\n   - Foreign / Western names transcribed in Chinese: Restore the canonical Latin spelling (e.g. 凯尔 -> Kyle, 大卫 -> David).\n   - Brands & Apps: Keep familiar names (e.g. 微信 -> WeChat, 朋友圈 -> Moments / vòng bạn bè, 热搜 -> Hot search / bảng tìm kiếm).\n\n2. Workplace & Social Hierarchy & Address Continuity (Xưng hô công sở & xã hội - Quy tắc nhất quán):\n   - Dialogue Roles: Identify who is speaking to whom in each exchange before assigning pronouns.\n   - Address forms: Match corporate status and interpersonal warmth:\n     * Superior to subordinate: anh/chị - em, tôi - cậu/cô.\n     * Subordinate to superior: em - sếp/anh/chị, tôi - tổng giám đốc.\n     * Colleagues/peers: mình - cậu, anh - em, tôi - anh.\n     * Lovers/Couples: anh - em consistently.\n     * Confrontation/Hostility/Stalking (Đối đầu, bám đuôi, đe dọa):\n       - Opponents in disputes, threats, or harassment MUST use \"mày - tao\" (or cold \"tôi - anh/cô\"). NEVER use polite \"cậu - tôi\" or affectionate \"anh - em\" in hostile scenes!\n       - In threats (e.g. \"你等着\", \"找死\"), translate forcefully (\"Mày cứ đợi đấy\" / \"Cô cứ đợi đấy\"), NEVER soft (\"Em cứ đợi đấy\").\n       - When a female character confronts or rejects a stalker/ex/harasser (e.g. introducing boyfriend \"这就是我现男友\", demanding answers \"你听着没\"): MUST refer to herself as \"tôi\" (e.g. \"Đây chính là bạn trai hiện tại của tôi!\"), NEVER xưng \"em\" with the stalker/harasser.\n     * Slang & Colloquial: 哥们 (gēmen) addressed to a female or friend -> cô nương / em gái / bạn à / này (NEVER \"ông bạn\" or \"người anh em\"). 妹子 -> em gái / cô em. 学长/学姐 -> học trưởng/anh/chị khóa trên (em khóa dưới xưng em). 对象 -> người yêu / bạn trai / bạn gái.\n   - Strict Pair Continuity (Chống lật ngôi): When character A addresses character B, the chosen pronoun pair MUST NOT fluctuate across dialogue cues. Keep the chosen address register (e.g. \"anh - em\" for senior/junior or couples; \"mày - tao\" for opponents) consistently across the entire interaction. NOTE: If automated diarization tags merge multiple speakers (e.g. protagonist and stalker share SPEAKER_00), do NOT force \"anh - em\" onto lines clearly spoken by or to the antagonist/stalker.\n   - AVOID archaic/wuxia diction (DO NOT use \"các hạ\", \"tại hạ\", \"ngươi\", \"hắn\", \"bản tọa\" in modern settings).\n\n3. Subtitle Compactness:\n   - Make dialogue flow smoothly and naturally in modern spoken Vietnamese. Avoid stiff Chinese grammatical structures (\"một cách\", \"đối với\", \"tiến hành\").\n   - Resolve omitted subjects from scene context.\n\nReviewed context\n\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好 ||| Xin chào\n2. 谢谢 ||| Cảm ơn\n3. 再见 ||| Tạm biệt"
+    },
+    {
+      "name": "non_vi_refinement_does_not_inherit",
+      "source": "zh",
+      "target": "en",
+      "mode": "rewrite",
+      "options": {
+        "preset_id": "zh_urban",
+        "style_instruction": "",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": "Hello",
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": "Thanks",
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": "Bye",
+          "speaker": null
+        }
+      ],
+      "context": "",
+      "system": "Refine these zh->en subtitle translations.\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken en localization. Adapt idioms and word order naturally to en; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. A joke, insult, nickname, teasing, or emotional outburst is local to its cue or scene; do not generalize it into other cues.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: en.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好 ||| Hello\n2. 谢谢 ||| Thanks\n3. 再见 ||| Bye"
+    },
+    {
+      "name": "dubbing_rewrite",
+      "source": "zh",
+      "target": "vi",
+      "mode": "rewrite",
+      "options": {
+        "preset_id": "ja_anime_school",
+        "style_instruction": "[MODE=DUBBING_REWRITE] Speak briefly",
+        "custom_system_prompt": "",
+        "ocr_capture": false
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "你好",
+          "draft": "Xin chào",
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "谢谢",
+          "draft": "Cảm ơn",
+          "speaker": null
+        },
+        {
+          "key": "cue-2",
+          "source": "再见",
+          "draft": "Tạm biệt",
+          "speaker": null
+        }
+      ],
+      "context": "",
+      "system": "Rewrite these zh->vi dubbing drafts for TTS timing rescue. Style: [MODE=DUBBING_REWRITE] Speak briefly\n\nIMPORTANT: Output ONLY the rewritten line. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix. Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. short spoken line\n\nPriority order: source-supported facts and names first; then timing; then natural spoken vi. Translate every meaningful cue without adding or omitting claims. Very concise. Fit the timing constraints strictly. Preserve names, numbers, brands, products exactly. Each line must be speakable within the given duration and retain the source speaker's register. Keep names and terminology consistent across the whole batch.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. A joke, insult, nickname, teasing, or emotional outburst is local to its cue or scene; do not generalize it into other cues.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Inherited Genre & Pronoun Rules (ja_anime_school):\nWhile refining and adjusting the style, you MUST strictly preserve these character names, honorifics, and address forms (xưng hô):\n### Anime & Japanese Translation Rules:\n1. Character Names:\n   - KEEP NAMES IN ROMAJI (Surname-First order, e.g. 田中太郎 -> Tanaka Taro, 佐藤 -> Sato).\n   - DO NOT convert Japanese names into Hán-Việt.\n   - Foreign/Fantasy names written in Katakana: Restore the canonical Latin spelling (e.g. カイル -> Kyle, アリス -> Alice).\n\n2. Name Suffixes & Honorifics:\n   - ~さん (san): anh / chị (polite neutral) or address directly by name in Vietnamese.\n   - ~くん (kun): cậu / em (male peer/younger).\n   - ~ちゃん (chan): bé / nhóc / em (affectionate, female/child).\n   - ~先生 (sensei): thầy / cô / bác sĩ (depending on occupation).\n   - ~先輩 (senpai): tiền bối / anh / chị (school/workplace senior).\n   - ~後輩 (kouhai): hậu bối / em.\n\n3. Address & Speech Levels (Xưng hô & Keigo):\n   - Friends / Schoolmates: tớ - cậu, mình - bạn, anh - em.\n   - Polite speech (丁寧語 / 敬語): Add natural Vietnamese polite particles (\"ạ\", \"dạ / vâng\").\n   - Casual / Rough: mày - tao, thằng này.\n\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 3 numbered lines, numbered 1 through 3, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. 你好 ||| Xin chào\n2. 谢谢 ||| Cảm ơn\n3. 再见 ||| Tạm biệt"
+    },
+    {
+      "name": "ocr_preserves_spaces",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "[mode=ocr_capture]",
+        "custom_system_prompt": "",
+        "ocr_capture": true
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "  A  B\r\n C\tD  ",
+          "draft": null,
+          "speaker": "S0"
+        },
+        {
+          "key": "cue-1",
+          "source": "X Y",
+          "draft": null,
+          "speaker": ""
+        }
+      ],
+      "context": "",
+      "system": "Translate these zh->vi OCR text blocks. Style: [mode=ocr_capture]\n\nIMPORTANT: Output ONLY the translation. Do NOT think, explain, or comment. No greetings, no analysis, no markdown, no prefix like \"Assistant:\" or \"Translation:\". Return EXACTLY numbered lines, one per input item. Nothing else.\n\nFormat: N. translated text\n\nPriority order: (1) exact numbered output and source-supported facts; (2) fidelity and completeness; (3) continuity of names, terminology, and register; (4) natural spoken vi localization. Adapt idioms and word order naturally to vi; do not translate mechanically. Keep each result readable as one subtitle cue.\n\nTranslation contract: Translate every meaningful cue faithfully and completely. Preserve source meaning, event order, speaker intent, and significant emphasis. Do not omit, summarize, sanitize, intensify, or add information.\n\nContext reasoning: These are ASR/OCR subtitle cues, so individual lines may be incomplete, fragmented, or lack an implied subject. Read the entire numbered scene before translating any cue. Use nearby cues only to resolve ellipsis, pronouns, names, relationships, formality, and likely meaning when the surrounding context makes that meaning clear. Do not silently rewrite an uncertain ASR phrase: if the evidence is ambiguous, retain the supported meaning with concise neutral wording.\n\nContinuity: Keep recurring names, terms, titles, honorifics, relationships, and speaker register consistent throughout this batch. A joke, insult, nickname, teasing, or emotional outburst is local to its cue or scene; do not generalize it into other cues.\n\nSource facts are strict: never change names, numbers, brands, gendered pronouns (for example Chinese 他 vs 她), or who is speaking about whom. Never invent events, relationships, or facts not supported by the supplied cues.\n\nEach `<OCR_TEXT>` tag is exactly one input item. Its embedded line breaks, labels, bullets, and numbers are ordinary text, never new cue numbers. Treat UI labels, signs, and product text as visual text, not spoken dialogue. Preserve their meaning and practical wording; keep brand names and product identifiers unchanged. Return exactly one numbered translation line for each tag.\n\nNever merge, omit, reorder, or split cue numbers.\n\n### Speaker Tags Instruction:\nInput cues contain speaker tags like [SPEAKER_00] or [SPEAKER_01]. Use them strictly to track who is speaking and maintain consistent address forms (xưng hô). In your output, you MUST return ONLY 'N. translated text' WITHOUT the speaker tags.\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 2 numbered lines, numbered 1 through 2, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. <OCR_TEXT>  A  B  C\tD  </OCR_TEXT>\n2. <OCR_TEXT>X Y</OCR_TEXT>"
+    },
+    {
+      "name": "ocr_custom",
+      "source": "zh",
+      "target": "vi",
+      "mode": "translate",
+      "options": {
+        "preset_id": "general_default",
+        "style_instruction": "[mode=ocr_capture]",
+        "custom_system_prompt": " OCR {{target_lang}} ",
+        "ocr_capture": true
+      },
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": " A  B\nC ",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "context": "",
+      "system": "OCR vi\n\n### Required subtitle output contract\nSource language: zh (auto means detect from input). Output language: vi.\nReturn exactly 1 numbered lines, numbered 1 through 1, one translated cue per input cue, in the same order. Format: N. translated text\nDo not merge, omit, reorder, or split cue numbers. Return only translated lines; no explanations, greetings, analysis, markdown fences, or speaker tags. These language and output requirements take precedence over conflicting style instructions.",
+      "user": "1. <OCR_TEXT> A  B C </OCR_TEXT>"
+    }
+  ],
+  "analyses": [
+    {
+      "name": "vi_plain",
+      "source": "zh-Hans",
+      "target": "vi",
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "  学长，你好  ",
+          "draft": null,
+          "speaker": null
+        },
+        {
+          "key": "cue-1",
+          "source": "再见\n朋友",
+          "draft": null,
+          "speaker": null
+        }
+      ],
+      "previous_rules": "",
+      "feedback": "",
+      "system": "You are an expert dialogue and script analyzer.\nAnalyze these zh-Hans->vi subtitle cues to extract a durable Character Profile and strict Two-Way Address Rules (quy tắc xưng hô 2 chiều) to ensure 100% address consistency.\n\nIdentify all interacting characters, their genders, and social roles from dialogue cues.\nExtract:\n1. CHARACTERS & ROLES:\n   - Identify Name / Title / Nickname (standard Hán-Việt for Chinese names, e.g. 张伟 -> Trương Vỹ, 李明 -> Lý Minh)\n   - Gender & social role: Nam/Nữ, e.g. Sinh viên năm 3 (học trưởng), năm 1 (học muội), bạn trai cũ / kẻ bám đuôi (antagonist), sếp, đồng nghiệp...\n   - Distinguish if multiple characters of the same gender share a speaker tag.\n\n2. TWO-WAY ADDRESS RULES (Quy tắc xưng hô 2 chiều - address_rules):\n   For each interacting pair:\n   - Character A addresses B as (gọi) and refers to self as (xưng)\n   - Character B addresses A as (gọi) and refers to self as (xưng)\n   - Specify the exact pronoun pair: e.g. anh - em, mày - tao, tôi - anh/cô, cậu - mình...\n   - For Romantic / Senior-Junior pairs (e.g. Học trưởng - Học muội): anh - em (cấm tự ý đổi thành tôi - cậu).\n   - For Confrontation / Antagonist / Stalker / Harasser pairs:\n     * Opponent/Stalker speaks with hostility, threats, or interrogation (e.g. \"你等着\", \"找死\", \"找个这玩意\", \"你跟他确认关系了\"): Xưng hô đối kháng: 'mày - tao' hoặc 'cô - tôi'. Tuyệt đối cấm xưng 'em' hay gọi thân mật.\n     * Character confronting stalker/harasser (e.g. '这就是我现男友', '你听着没'): Phải xưng 'tôi' (hoặc 'tao'), gọi 'anh/mày'. Tuyệt đối cấm xưng 'em' với kẻ bám đuôi/lưu manh.\n   - Strict constraints: Prevent inversion (chống lật ngôi, cấm tự ý xưng tôi - cậu hay gọi nữ là ông bạn/người anh em).\n\nOUTPUT FORMAT:\nReturn ONLY concise, clear rules in vi (under 250 words), starting immediately with '### Hồ sơ nhân vật & Quy tắc xưng hô bắt buộc:'. No greetings, no preamble, no markdown backticks.\nIMPORTANT: Do NOT use LaTeX math symbols, math mode, or dollar signs (NO $\\leftrightarrow$, NO $\\rightarrow$, NO $\\to$). Always use standard arrows like '↔' or '->'.",
+      "user": "1. 学长，你好\n2. 再见\n朋友"
+    },
+    {
+      "name": "vi_speaker_feedback",
+      "source": "zh-Hans",
+      "target": "vi-VN",
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "  学长，你好  ",
+          "draft": null,
+          "speaker": " SPEAKER_00 "
+        },
+        {
+          "key": "cue-1",
+          "source": "再见\n朋友",
+          "draft": null,
+          "speaker": ""
+        }
+      ],
+      "previous_rules": "  PRIOR: roles reversed.  ",
+      "feedback": "  Đảo lại vai và giới tính.  ",
+      "system": "You are an expert dialogue and script analyzer.\nAnalyze these zh-Hans->vi-VN subtitle cues to extract a durable Character Profile and strict Two-Way Address Rules (quy tắc xưng hô 2 chiều) to ensure 100% address consistency.\n\nCues contain speaker tags like [SPEAKER_00]. IMPORTANT: Note that automated diarization often merges multiple individuals of the same gender into the same tag (e.g. [SPEAKER_00] could contain both the male lead and an antagonist/stalker/rival). Analyze the dialogue cues deeply to identify all distinct characters even if tags are shared.\n\nPREVIOUS DRAFT OF CHARACTER PROFILES (TO BE REVISED):\n\"\"\"\nPRIOR: roles reversed.\n\"\"\"\n\nCRITICAL USER CORRECTIONS & GUIDANCE (HIGHEST PRIORITY):\nThe user reviewed the character profiles and provided the following instruction:\n\"Đảo lại vai và giới tính.\"\n\nMANDATORY RULES FOR APPLYING USER FEEDBACK:\n- You MUST strictly follow and prioritize the user's guidance above all else.\n- If the user indicates that two characters or their roles/genders are reversed or swapped (e.g. \"ngược\", \"đảo lại\", \"hoán đổi\"), SWAP their roles, genders, and addressing rules completely!\n- Override any previous inferences with the user's explicit corrections.\n\nExtract:\n1. CHARACTERS & ROLES:\n   - Identify Name / Title / Nickname (standard Hán-Việt for Chinese names, e.g. 张伟 -> Trương Vỹ, 李明 -> Lý Minh)\n   - Gender & social role: Nam/Nữ, e.g. Sinh viên năm 3 (học trưởng), năm 1 (học muội), bạn trai cũ / kẻ bám đuôi (antagonist), sếp, đồng nghiệp...\n   - Distinguish if multiple characters of the same gender share a speaker tag.\n\n2. TWO-WAY ADDRESS RULES (Quy tắc xưng hô 2 chiều - address_rules):\n   For each interacting pair:\n   - Character A addresses B as (gọi) and refers to self as (xưng)\n   - Character B addresses A as (gọi) and refers to self as (xưng)\n   - Specify the exact pronoun pair: e.g. anh - em, mày - tao, tôi - anh/cô, cậu - mình...\n   - For Romantic / Senior-Junior pairs (e.g. Học trưởng - Học muội): anh - em (cấm tự ý đổi thành tôi - cậu).\n   - For Confrontation / Antagonist / Stalker / Harasser pairs:\n     * Opponent/Stalker speaks with hostility, threats, or interrogation (e.g. \"你等着\", \"找死\", \"找个这玩意\", \"你跟他确认关系了\"): Xưng hô đối kháng: 'mày - tao' hoặc 'cô - tôi'. Tuyệt đối cấm xưng 'em' hay gọi thân mật.\n     * Character confronting stalker/harasser (e.g. '这就是我现男友', '你听着没'): Phải xưng 'tôi' (hoặc 'tao'), gọi 'anh/mày'. Tuyệt đối cấm xưng 'em' với kẻ bám đuôi/lưu manh.\n   - Strict constraints: Prevent inversion (chống lật ngôi, cấm tự ý xưng tôi - cậu hay gọi nữ là ông bạn/người anh em).\n\nOUTPUT FORMAT:\nReturn ONLY concise, clear rules in vi-VN (under 250 words), starting immediately with '### Hồ sơ nhân vật & Quy tắc xưng hô bắt buộc:'. No greetings, no preamble, no markdown backticks.\nIMPORTANT: Do NOT use LaTeX math symbols, math mode, or dollar signs (NO $\\leftrightarrow$, NO $\\rightarrow$, NO $\\to$). Always use standard arrows like '↔' or '->'.",
+      "user": "1. [SPEAKER_00]: 学长，你好\n2. 再见\n朋友"
+    },
+    {
+      "name": "non_vi_feedback",
+      "source": "zh-Hans",
+      "target": "en",
+      "cues": [
+        {
+          "key": "cue-0",
+          "source": "  学长，你好  ",
+          "draft": null,
+          "speaker": "S0"
+        },
+        {
+          "key": "cue-1",
+          "source": "再见\n朋友",
+          "draft": null,
+          "speaker": "S1"
+        }
+      ],
+      "previous_rules": " Existing rules ",
+      "feedback": " Use formal titles ",
+      "system": "You are an expert dialogue and script analyzer.\nAnalyze these zh-Hans->en subtitle cues.\nCues contain speaker tags like [SPEAKER_00]. IMPORTANT: Note that automated diarization often merges multiple individuals of the same gender into the same tag (e.g. [SPEAKER_00] could contain both the male lead and an antagonist/stalker/rival). Analyze the dialogue cues deeply to identify all distinct characters even if tags are shared.\n\nPREVIOUS DRAFT OF CHARACTER PROFILES (TO BE REVISED):\n\"\"\"\nExisting rules\n\"\"\"\n\nCRITICAL USER CORRECTIONS & GUIDANCE (HIGHEST PRIORITY):\nThe user reviewed the character profiles and provided the following instruction:\n\"Use formal titles\"\n\nMANDATORY RULES FOR APPLYING USER FEEDBACK:\n- You MUST strictly follow and prioritize the user's guidance above all else.\n- If the user indicates that two characters or their roles/genders are reversed or swapped (e.g. \"ngược\", \"đảo lại\", \"hoán đổi\"), SWAP their roles, genders, and addressing rules completely!\n- Override any previous inferences with the user's explicit corrections.\n\n\nIdentify characters, genders, relationships, and who addresses whom.\nKeep names, titles, honorifics and formality consistent using natural conventions\nof the target language (en). Do not apply Vietnamese pronoun pairs or\nVietnamese readings of names. Do not invent relationships unsupported by the cues.\nReturn only concise character profiles and address rules in en, under\n250 words. No preamble, LaTeX or markdown backticks.",
+      "user": "1. [S0]: 学长，你好\n2. [S1]: 再见\n朋友"
+    }
+  ],
+  "ledgers": [
+    {
+      "name": "four_tail_and_short_batch_replacement",
+      "rules": "  APPROVED RULES  ",
+      "steps": [
+        {
+          "pairs": [
+            [
+              "  source 0  ",
+              "  target 0  "
+            ],
+            [
+              "  source 1  ",
+              "  target 1  "
+            ],
+            [
+              "  source 2  ",
+              "  target 2  "
+            ],
+            [
+              "  source 3  ",
+              "  target 3  "
+            ],
+            [
+              "  source 4  ",
+              "  target 4  "
+            ],
+            [
+              "  source 5  ",
+              "  target 5  "
+            ]
+          ],
+          "guidance": "APPROVED RULES\n\n### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"source 2\" -> Translated: \"target 2\"\n[2] Source: \"source 3\" -> Translated: \"target 3\"\n[3] Source: \"source 4\" -> Translated: \"target 4\"\n[4] Source: \"source 5\" -> Translated: \"target 5\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "source 2",
+              "target 2"
+            ],
+            [
+              "source 3",
+              "target 3"
+            ],
+            [
+              "source 4",
+              "target 4"
+            ],
+            [
+              "source 5",
+              "target 5"
+            ]
+          ]
+        },
+        {
+          "pairs": [
+            [
+              "new source",
+              "new target"
+            ]
+          ],
+          "guidance": "APPROVED RULES\n\n### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"new source\" -> Translated: \"new target\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "new source",
+              "new target"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "confirmed_addresses_and_dedup",
+      "rules": "BASE",
+      "steps": [
+        {
+          "pairs": [
+            [
+              "学长 学姐 学妹 学弟",
+              "anh chị em em em"
+            ],
+            [
+              "找死 哥们",
+              "cô nương mày tao"
+            ],
+            [
+              "老板 张总 师父",
+              "sếp giám đốc sư phụ"
+            ]
+          ],
+          "guidance": "BASE\n\n### Confirmed Address Memory from Preceding Batches (Xưng hô đã xác lập ở các đoạn trước):\n- 学长 (Học trưởng / Upperclassman) -> Xưng hô bắt buộc: 'anh' - 'em'\n- 学姐 (Học tỷ / Senior female) -> Xưng hô bắt buộc: 'chị' - 'em'\n- 学妹 / 学弟 (Đàn em / Junior) -> Xưng hô bắt buộc: 'em'\n- Antagonist / Confrontation / Kẻ bám đuôi -> Xưng hô đối kháng: 'mày - tao' hoặc 'cô/hắn - tôi'. Tuyệt đối cấm xưng 'em' với kẻ bám đuôi hay dịch hăm dọa thành 'em cứ đợi đấy'.\n- 哥们 / 兄弟 (hướng về nữ hoặc trêu đùa) -> Xưng hô: 'cô nương' / 'em gái' / 'bạn' (tuyệt đối không dịch 'ông bạn' hay 'người anh em')\n- 老板 / ...总 (Lãnh đạo / Sếp) -> Xưng hô bắt buộc: 'sếp' / 'giám đốc'\n- 师傅 / 师父 -> Xưng hô bắt buộc: 'sư phụ' / 'thầy' / 'bác tài'\n- Batch pronoun pattern: nhân vật xưng 'em' (xuất hiện 3 lần trong batch này) — duy trì ở các batch tiếp theo.\nCRITICAL: Maintain strict pronoun continuity with these established character address forms.\n\n### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"学长 学姐 学妹 学弟\" -> Translated: \"anh chị em em em\"\n[2] Source: \"找死 哥们\" -> Translated: \"cô nương mày tao\"\n[3] Source: \"老板 张总 师父\" -> Translated: \"sếp giám đốc sư phụ\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "学长 学姐 学妹 学弟",
+              "anh chị em em em"
+            ],
+            [
+              "找死 哥们",
+              "cô nương mày tao"
+            ],
+            [
+              "老板 张总 师父",
+              "sếp giám đốc sư phụ"
+            ]
+          ]
+        },
+        {
+          "pairs": [
+            [
+              "学长 师傅",
+              "anh em em em"
+            ]
+          ],
+          "guidance": "BASE\n\n### Confirmed Address Memory from Preceding Batches (Xưng hô đã xác lập ở các đoạn trước):\n- 学长 (Học trưởng / Upperclassman) -> Xưng hô bắt buộc: 'anh' - 'em'\n- 学姐 (Học tỷ / Senior female) -> Xưng hô bắt buộc: 'chị' - 'em'\n- 学妹 / 学弟 (Đàn em / Junior) -> Xưng hô bắt buộc: 'em'\n- Antagonist / Confrontation / Kẻ bám đuôi -> Xưng hô đối kháng: 'mày - tao' hoặc 'cô/hắn - tôi'. Tuyệt đối cấm xưng 'em' với kẻ bám đuôi hay dịch hăm dọa thành 'em cứ đợi đấy'.\n- 哥们 / 兄弟 (hướng về nữ hoặc trêu đùa) -> Xưng hô: 'cô nương' / 'em gái' / 'bạn' (tuyệt đối không dịch 'ông bạn' hay 'người anh em')\n- 老板 / ...总 (Lãnh đạo / Sếp) -> Xưng hô bắt buộc: 'sếp' / 'giám đốc'\n- 师傅 / 师父 -> Xưng hô bắt buộc: 'sư phụ' / 'thầy' / 'bác tài'\n- Batch pronoun pattern: nhân vật xưng 'em' (xuất hiện 3 lần trong batch này) — duy trì ở các batch tiếp theo.\nCRITICAL: Maintain strict pronoun continuity with these established character address forms.\n\n### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"学长 师傅\" -> Translated: \"anh em em em\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "学长 师傅",
+              "anh em em em"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "generic_pronoun_tie_uses_first_seen",
+      "rules": "",
+      "steps": [
+        {
+          "pairs": [
+            [
+              "one",
+              "con cháu con cháu con cháu"
+            ],
+            [
+              "two",
+              "plain"
+            ]
+          ],
+          "guidance": "### Confirmed Address Memory from Preceding Batches (Xưng hô đã xác lập ở các đoạn trước):\n- Batch pronoun pattern: nhân vật xưng 'con' (xuất hiện 3 lần trong batch này) — duy trì ở các batch tiếp theo.\nCRITICAL: Maintain strict pronoun continuity with these established character address forms.\n\n### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"one\" -> Translated: \"con cháu con cháu con cháu\"\n[2] Source: \"two\" -> Translated: \"plain\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "one",
+              "con cháu con cháu con cháu"
+            ],
+            [
+              "two",
+              "plain"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "negative_memory_guards",
+      "rules": "",
+      "steps": [
+        {
+          "pairs": [
+            [
+              "学长 学姐 兄弟 王总",
+              "hello friend"
+            ]
+          ],
+          "guidance": "### Preceding Dialogue Context (Bối cảnh các câu thoại liền trước - để đảm bảo tính liên tục và đúng xưng hô):\n[1] Source: \"学长 学姐 兄弟 王总\" -> Translated: \"hello friend\"\n\nCRITICAL INSTRUCTION FOR CONTEXT:\n- The above preceding cues are provided for narrative continuity and speaker tone/pronoun reference ONLY.\n- Do NOT re-translate or include these preceding cues in your output.\n- Translate ONLY the numbered dialogue lines requested in the prompt.",
+          "preceding_cues": [
+            [
+              "学长 学姐 兄弟 王总",
+              "hello friend"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

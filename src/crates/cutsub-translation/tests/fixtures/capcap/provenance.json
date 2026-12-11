@@ -1,0 +1,33 @@
+{
+  "reference_root": "D:\\abc\\CapCap",
+  "generated_on": "2026-11-29",
+  "execution": "Unmodified source modules loaded in a synthetic package; fake generate_text captures outgoing arguments only.",
+  "source_sha256": {
+    "app/translation/prompt_builder.py": "3cdb4caa775d41f1d6a0fb4d3a261fcb8de19db5765c0d8084cc97a9d118c121",
+    "app/translation/prompt_loader.py": "69402f56e96ea16418975b2e0f3ce5ddc46e2542aab1e9154e0f1adaa87fc277",
+    "app/translation/prompt_context.py": "16d0d0a49321c1af48b1f130561b7c3247c5d3c5255199971fbd332ba64c4385",
+    "app/translation/context_analyzer.py": "53a5993a60c931e4a5ba5392f92dde333f8d20ba291e6265899cd067adc972fc",
+    "app/translation/prompts/dubbing_initial.instruction.md": "b7cc85df59477cd94c427ccf67cbc266b81029984d1c1164a463fd7ece15e15d",
+    "app/translation/prompts/dubbing_rewrite.system.md": "4c5e80d098041d0f0f05174e52dc79530ec1d2738f65cd68376449176fa98e89",
+    "app/translation/prompts/dubbing_timing.instruction.md": "a3aedea247e463c2b1bfa62d51bc15619c6e5fdd6505c655806261ccb4b3ca1c",
+    "app/translation/prompts/ocr_translation.system.md": "23598e4dcfa80de625931b047079bf534c40104255826d2204e18f027f09ba14",
+    "app/translation/prompts/presets/en_documentary_business.md": "54a538342b10693b43033a9b580fc423bacd48f2e70240003c002f72ea74a7c1",
+    "app/translation/prompts/presets/en_movie_casual.md": "fa080f5fbcd2229366721f1a429519f90fa9957cd52ae1786b66b2ed9ff32df1",
+    "app/translation/prompts/presets/en_vlog_social.md": "b7d91b288e783ba8a70ebf44d9f25448efb3a433d01f155b6c8c3c35e1345b1b",
+    "app/translation/prompts/presets/general_default.md": "7b5d7e517e3aa6e10240251919de9ebf43966127b1aef8e58b649c4c11df8d81",
+    "app/translation/prompts/presets/ja_anime_school.md": "b2ccf6d3f61e20fa88ed9339a83e78b49af441d31d8dfb9b6e8a685234da6c98",
+    "app/translation/prompts/presets/ja_isekai_fantasy.md": "49b3bf7780f2754a70ceb65c521722d0c36133b74d8df09851e1da9a2d72960d",
+    "app/translation/prompts/presets/ko_drama_modern.md": "92b94162dee915d6d7e0750ac6d99cb1795d463d7fe70ca3aee82ae78a71682f",
+    "app/translation/prompts/presets/ko_hunter_manhwa.md": "2703b1142805a8828765a6876ac3d1ab9d7381c51816266943af918a40d41673",
+    "app/translation/prompts/presets/zh_short_drama.md": "7fde4966f1ad4849a8f41b7675617f7b3edadf5a48131d3ee260340961aaa411",
+    "app/translation/prompts/presets/zh_urban.md": "60a0ea4400930244cdbe89d5bb7792f21fcd085e7b43a4f1d61bf16b4b56ce1f",
+    "app/translation/prompts/presets/zh_wuxia_xianxia.md": "4071eb749e383920db188814b5b15e998f177203e5bdfc355aed040c4100b888",
+    "app/translation/prompts/README.md": "85576435f1fb0f7a69c5448d4a7aa018b39a641c9e156db641286322398b38c7",
+    "app/translation/prompts/subtitle_optimization.instruction.md": "804529a136867524ba0cd1f7f7d796d67f5ebfa66507e74ae8f1be6f95c75d42",
+    "app/translation/prompts/subtitle_refinement.system.md": "4597bdc57977c0f7689f2940e1a442eaf752a406e357955abdc884f47bc6d113",
+    "app/translation/prompts/subtitle_translation.system.md": "19ff0da042a4953812b26cc98fd2538f3d5dab5f97e6d459d2a7e0c4bf5c04e5",
+    "app/translation/prompts/rewrite_style_presets.json": "75224b77e52f2a25b461a07859ab787bbf9c8e01398c904309098477cb5853ab",
+    "app/translation/prompts/translation_prompt_presets.json": "3f23969f9453c9abb8b4eaa1359ff83c429876acd7381d10555d19dd63c90804"
+  },
+  "fixture_sha256": "5e4a65309ecfa75c9f00e67dbae406408d1b2eef291ebef4ceb49025dd998934"
+}

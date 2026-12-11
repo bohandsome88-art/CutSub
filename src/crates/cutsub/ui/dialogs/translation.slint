@@ -1,0 +1,283 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { I18n } from "../i18n.slint";
+import { Theme } from "../theme/theme.slint";
+import { Glyph } from "../icons.slint";
+import { Button, Field, DialogSection, Modal, Progress } from "../primitives/modal.slint";
+import { Select } from "../primitives/select.slint";
+import { ThinScrollbar } from "../primitives/scrollbar.slint";
+import { Switch } from "../inspector/controls.slint";
+
+export struct TranslationRow { key: string, job-id: string, source: string, target: string, provider: string }
+export struct TranslationData {
+    open: bool, running: bool, review: bool, ready: bool,
+    sources: [string], source: int, profiles: [string], profile: int, profile-id: string,
+    source-language: string, target-language: string,
+    model: string, endpoint: string, has-key: bool,
+    model-enabled: bool, endpoint-enabled: bool, credentials-enabled: bool,
+    prompt-enabled: bool, analysis-enabled: bool,
+    browser: bool, browser-address: string, browser-status: string,
+    online: bool, fallback: bool, auto-analyze: bool, review-context: bool, workers: int,
+    presets: [string], preset: int, custom-preset: bool, prompt: string,
+    rules: string, feedback: string, context-summary: string,
+    message: string, warnings: string, completed: int, total: int, elapsed: int,
+    rows: [TranslationRow],
+}
+/// One shared surface for the translation dialog, captions entry and settings link.
+export global Translation {
+    in property <TranslationData> data;
+    callback action(name: string);
+    callback edit(name: string, value: string);
+    callback select(name: string, index: int);
+    callback toggle(name: string, on: bool);
+}
+
+component TranslationOption inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(on: bool);
+    spacing: 8px;
+    min-height: 32px;
+    Text {
+        text: root.label;
+        color: root.enabled ? Theme.fg : Theme.fg-muted;
+        font-size: 12px;
+        wrap: word-wrap;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+    VerticalLayout {
+        alignment: center;
+        Switch {
+            checked: root.checked;
+            enabled: root.enabled;
+            toggled(on) => { root.toggled(on); }
+        }
+    }
+}
+
+component Words inherits Rectangle {
+    in property <string> value;
+    in property <bool> read-only;
+    callback edited(text: string);
+    property <string> draft;
+    init => { root.draft = root.value; }
+    changed value => { if (!input.has-focus) { root.draft = root.value; } }
+    min-height: 66px;
+    preferred-height: 80px;
+    horizontal-stretch: 1;
+    border-radius: Theme.r;
+    background: Theme.field;
+    // TextInput does not scroll itself. Give the full text a clipped viewport,
+    // keeping the wheel local to the editor even while it is read-only.
+    scroller := Flickable {
+        x: 8px; y: 6px; width: parent.width - 24px; height: parent.height - 12px;
+        content-width: self.width;
+        content-height: Math.max(self.height, input.preferred-height);
+        // Mouse drags select text; the separate gutter drags the viewport.
+        // Flickable still handles the wheel when interactive is false.
+        interactive: false;
+
+        // A shorter external value (or wider field) must not leave the text
+        // stranded above its viewport after scrolling a long draft.
+        changed content-height => {
+            self.content-y = Math.max(self.height - self.content-height, Math.min(0px, self.content-y));
+        }
+        changed height => {
+            self.content-y = Math.max(self.height - self.content-height, Math.min(0px, self.content-y));
+        }
+
+        input := TextInput {
+            width: scroller.width;
+            height: scroller.content-height;
+            text <=> root.draft;
+            color: Theme.fg;
+            font-size: 12px;
+            wrap: word-wrap;
+            single-line: false;
+            read-only: root.read-only;
+            page-height: scroller.height;
+            edited => { root.edited(self.text); }
+            changed has-focus => { if (!self.has-focus) { root.draft = root.value; } }
+            cursor-position-changed(caret) => {
+                if (caret.y + scroller.content-y < 0px) {
+                    scroller.content-y = Math.min(0px, Math.max(scroller.height - self.height, -caret.y));
+                } else if (caret.y + scroller.content-y > scroller.height - 20px) {
+                    scroller.content-y = Math.min(0px, Math.max(scroller.height - self.height, scroller.height - caret.y - 20px));
+                }
+            }
+        }
+    }
+    ThinScrollbar {
+        x: parent.width - 16px; y: 6px; height: scroller.height;
+        viewport: scroller.height;
+        content: scroller.content-height;
+        offset: -scroller.content-y;
+        scrolled(offset) => { scroller.content-y = -offset; }
+    }
+}
+
+export component TranslationDialog inherits Modal {
+    open: Translation.data.open;
+    title: I18n.t("translation.title");
+    glyph: Glyph.text-mark;
+    surface-width: 610px;
+    mouse-drag-pan-enabled: false;
+    dismissable: true;
+    closed => { Translation.action("close"); }
+    property <string> key-draft;
+    property <string> profile-name;
+    property <string> preset-name;
+    property <string> last-profile;
+    in property <TranslationData> data: Translation.data;
+    changed data => {
+        if (root.last-profile != Translation.data.profile-id) {
+            root.key-draft = "";
+            root.last-profile = Translation.data.profile-id;
+        }
+    }
+    VerticalLayout {
+        spacing: 12px;
+        DialogSection {
+            first: true;
+            title: I18n.t("translation.source");
+            Select { options: Translation.data.sources; current: Translation.data.source; enabled: !Translation.data.running; placeholder: I18n.t("translation.chooseSource"); changed(i) => { Translation.select("source", i); } }
+            HorizontalLayout {
+                spacing: 6px;
+                Button { label: I18n.t("translation.refresh"); enabled: !Translation.data.running; clicked => { Translation.action("refresh"); } }
+                Button { label: I18n.t("captions.importSrt"); enabled: !Translation.data.running; clicked => { Translation.action("import"); } }
+                Button { label: I18n.t("translation.transcribe"); enabled: !Translation.data.running; clicked => { Translation.action("transcribe"); } }
+            }
+            Text { text: I18n.t("translation.sourceHint"); color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                VerticalLayout { Text { text: I18n.t("translation.fromLanguage"); color: Theme.fg-muted; font-size: 11px; } Field { value: Translation.data.source-language; placeholder: "auto"; enabled: !Translation.data.running; edited(v) => { Translation.edit("source-language", v); } } }
+                VerticalLayout { Text { text: I18n.t("translation.toLanguage"); color: Theme.fg-muted; font-size: 11px; } Field { value: Translation.data.target-language; placeholder: "vi / en / ja / ko / th / ru / fr / de / zh"; enabled: !Translation.data.running; edited(v) => { Translation.edit("target-language", v); } } }
+            }
+        }
+        DialogSection {
+            title: I18n.t("translation.provider");
+            Select { options: Translation.data.profiles; current: Translation.data.profile; enabled: !Translation.data.running; changed(i) => { Translation.select("profile", i); } }
+            Select { options: [I18n.t("translation.worker1"), I18n.t("translation.worker2"), I18n.t("translation.worker3"), I18n.t("translation.worker4")]; current: Translation.data.workers - 1; enabled: !Translation.data.running; placeholder: I18n.t("translation.workers"); changed(i) => { Translation.select("workers", i); } }
+            DialogSection { title: I18n.t("translation.fallback"); switchable: true; on: Translation.data.fallback; switched(v) => { Translation.toggle("fallback", v); } }
+        }
+        DialogSection {
+            title: I18n.t("translation.connection"); collapsible: true; open: false;
+            if Translation.data.model-enabled: Field { value: Translation.data.model; placeholder: I18n.t("translation.model"); enabled: !Translation.data.running; edited(v) => { Translation.edit("model", v); } }
+            if Translation.data.endpoint-enabled: Field { value: Translation.data.endpoint; placeholder: I18n.t("translation.endpoint"); enabled: !Translation.data.running; edited(v) => { Translation.edit("endpoint", v); } }
+            if Translation.data.credentials-enabled: VerticalLayout {
+                spacing: 5px;
+                Text { text: Translation.data.has-key ? I18n.t("translation.keyReady") : I18n.t("translation.keyMissing"); color: Theme.fg-muted; font-size: 11px; }
+                Field { value: root.key-draft; secret: true; placeholder: I18n.t("translation.sessionKey"); enabled: !Translation.data.running; edited(v) => { root.key-draft = v; } }
+                HorizontalLayout {
+                    Button { label: I18n.t("translation.storeKey"); enabled: !Translation.data.running && root.key-draft != ""; clicked => { Translation.edit("credential", root.key-draft); root.key-draft = ""; } }
+                    Button { label: I18n.t("translation.forgetKey"); enabled: !Translation.data.running && Translation.data.has-key; clicked => { Translation.action("forget-key"); } }
+                }
+            }
+
+            Button { label: I18n.t("translation.testConnection"); enabled: !Translation.data.running; clicked => { Translation.action("test"); } }
+            Field { value: root.profile-name; placeholder: I18n.t("translation.profileName"); enabled: !Translation.data.running; edited(v) => { root.profile-name = v; } }
+            HorizontalLayout {
+                Button { label: I18n.t("translation.saveProfile"); enabled: !Translation.data.running && root.profile-name != ""; clicked => { Translation.edit("save-profile", root.profile-name); root.profile-name = ""; } }
+                Button { label: I18n.t("translation.deleteProfile"); enabled: !Translation.data.running; clicked => { Translation.action("delete-profile"); } }
+                Button { label: I18n.t("translation.restoreProfiles"); enabled: !Translation.data.running; clicked => { Translation.action("restore-profiles"); } }
+            }
+        }
+        if Translation.data.browser: DialogSection {
+            title: I18n.t("translation.browserConnection");
+            Text { text: I18n.t("translation.browserHelp"); color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 6px;
+                Button { label: I18n.t("translation.browserConnect"); enabled: !Translation.data.running; clicked => { Translation.action("browser-connect"); } }
+                Button { label: I18n.t("translation.browserFolder"); clicked => { Translation.action("browser-folder"); } }
+            }
+            Text { text: Translation.data.browser-status; color: Theme.fg; font-size: 12px; wrap: word-wrap; }
+            if Translation.data.browser-address != "": Text { text: Translation.data.browser-address; color: Theme.fg-muted; font-size: 11px; }
+        }
+        if Translation.data.analysis-enabled: DialogSection {
+            title: I18n.t("translation.context");
+            TranslationOption { label: I18n.t("translation.analyze"); checked: Translation.data.auto-analyze; enabled: !Translation.data.running; toggled(v) => { Translation.toggle("auto-analyze", v); } }
+            TranslationOption { label: I18n.t("translation.reviewContext"); checked: Translation.data.review-context; enabled: !Translation.data.running && Translation.data.auto-analyze; toggled(v) => { Translation.toggle("review-context", v); } }
+        }
+        if Translation.data.prompt-enabled: DialogSection {
+            title: I18n.t("translation.prompt");
+            Select { options: Translation.data.presets; current: Translation.data.preset; enabled: !Translation.data.running; changed(i) => { Translation.select("preset", i); } }
+            Words { min-height: 150px; preferred-height: 190px; value: Translation.data.prompt; read-only: Translation.data.running; edited(v) => { Translation.edit("prompt", v); } }
+            Text { text: I18n.t("translation.placeholderHint"); color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+            Field { value: root.preset-name; placeholder: I18n.t("translation.presetName"); enabled: !Translation.data.running; edited(v) => { root.preset-name = v; } }
+            HorizontalLayout {
+                Button { label: I18n.t("translation.savePreset"); enabled: !Translation.data.running && root.preset-name != ""; clicked => { Translation.edit("save-preset", root.preset-name); root.preset-name = ""; } }
+                Button { label: I18n.t("translation.deletePreset"); enabled: !Translation.data.running && Translation.data.custom-preset; clicked => { Translation.action("delete-preset"); } }
+            }
+        }
+        if Translation.data.analysis-enabled && (Translation.data.review || Translation.data.rules != ""): DialogSection {
+            title: I18n.t("translation.context");
+            if Translation.data.context-summary != "": Text { text: Translation.data.context-summary; color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+            Words { min-height: 150px; preferred-height: 190px; value: Translation.data.rules; read-only: Translation.data.running; edited(v) => { Translation.edit("rules", v); } }
+            if Translation.data.review: VerticalLayout {
+                Text { text: I18n.t("translation.feedback"); color: Theme.fg-muted; font-size: 11px; }
+                Field { value: Translation.data.feedback; placeholder: ""; enabled: !Translation.data.running; edited(v) => { Translation.edit("feedback", v); } }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Button { label: I18n.t("translation.reanalyze"); clicked => { Translation.action("reanalyze"); } }
+                    Button { label: I18n.t("translation.skipContext"); clicked => { Translation.action("skip-context"); } }
+                    Button { label: I18n.t("translation.approve"); primary: true; clicked => { Translation.action("approve"); } }
+                }
+            }
+        }
+        if Translation.data.running: Progress { value: Translation.data.total > 0 ? Translation.data.completed / Translation.data.total : 0; }
+        Text { text: Translation.data.completed + " / " + Translation.data.total + " · " + Translation.data.elapsed + " s"; color: Theme.fg-muted; font-size: 11px; }
+        if Translation.data.message != "": Text { text: Translation.data.message; color: Theme.fg; font-size: 12px; wrap: word-wrap; }
+        if Translation.data.warnings != "": Text { text: Translation.data.warnings; color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 8px;
+            Button { label: I18n.t("translation.begin"); primary: true; enabled: !Translation.data.running && !Translation.data.review && Translation.data.source >= 0; clicked => { Translation.action("begin"); } }
+            Button { label: I18n.t("common.cancel"); enabled: Translation.data.running || Translation.data.review; clicked => { Translation.action("cancel"); } }
+            Button { label: I18n.t("translation.apply"); enabled: Translation.data.ready; clicked => { Translation.action("apply"); } }
+        }
+        Text { text: I18n.t("translation.applyHint"); color: Theme.fg-muted; font-size: 11px; wrap: word-wrap; }
+        if Translation.data.rows.length > 0: DialogSection {
+            title: I18n.t("translation.preview");
+            HorizontalLayout {
+                height: 190px;
+                spacing: 8px;
+                preview-scroll := Flickable {
+                    horizontal-stretch: 1;
+                    content-width: self.width;
+                    content-height: Math.max(self.height, preview-content.preferred-height);
+                    interactive: preview-content.preferred-height > self.height;
+                    preview-content := VerticalLayout {
+                        width: preview-scroll.width;
+                        spacing: 8px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: I18n.t("translation.original"); color: Theme.fg-muted; font-size: 11px; horizontal-stretch: 1; }
+                            Text { text: I18n.t("translation.translated"); color: Theme.fg-muted; font-size: 11px; horizontal-stretch: 1; }
+                        }
+                        for row in Translation.data.rows: HorizontalLayout {
+                            spacing: 8px;
+                            Words { min-height: 28px; preferred-height: 28px; max-height: 28px; value: row.source; read-only: true; horizontal-stretch: 1; }
+                            VerticalLayout {
+                                spacing: 3px;
+                                horizontal-stretch: 1;
+                                Words {
+                                    min-height: 28px; preferred-height: 28px; max-height: 28px;
+                                    value: row.target;
+                                    read-only: !Translation.data.ready;
+                                    edited(v) => { Translation.edit("preview-target:" + row.job-id + ":" + row.key, v); }
+                                }
+                                if row.provider != "": Text { text: row.provider; color: Theme.fg-muted; font-size: 10px; }
+                            }
+                        }
+                    }
+                }
+                ThinScrollbar {
+                    viewport: preview-scroll.height;
+                    content: preview-scroll.content-height;
+                    offset: -preview-scroll.content-y;
+                    scrolled(offset) => { preview-scroll.content-y = -offset; }
+                }
+            }
+        }
+    }
+}

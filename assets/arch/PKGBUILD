@@ -1,0 +1,30 @@
+# Maintainer: noxygalaxy <noxycraftyt@gmail.com>
+pkgname=cutsub
+pkgver=${CUTSUB_VERSION:?CUTSUB_VERSION must be set}
+pkgrel=1
+pkgdesc="Free and open source video editor"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jub0t/Concat"
+license=('AGPL-3.0-or-later')
+depends=('glibc' 'gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'mesa' 'alsa-lib')
+options=('!strip' '!debug')
+source=()
+
+stage=${CUTSUB_STAGE:?CUTSUB_STAGE must point at the staged folder}
+
+package() {
+  install -Dm755 "$stage/cutsub" "$pkgdir/opt/cutsub/cutsub"
+  install -d "$pkgdir/opt/cutsub/lib"
+  cp -a "$stage"/lib/. "$pkgdir/opt/cutsub/lib/"
+  cp -a "$stage/browser_extension" "$pkgdir/opt/cutsub/browser_extension"
+
+  install -d "$pkgdir/usr/bin"
+  printf '#!/bin/sh\nexec /opt/cutsub/cutsub "$@"\n' > "$pkgdir/usr/bin/cutsub"
+  chmod 755 "$pkgdir/usr/bin/cutsub"
+  install -Dm644 "$stage/cutsub.desktop" "$pkgdir/usr/share/applications/cutsub.desktop"
+  sed -i 's|^Exec=cutsub|Exec=/opt/cutsub/cutsub %U|' "$pkgdir/usr/share/applications/cutsub.desktop"
+  install -Dm644 "$stage/cutsub.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/cutsub.png"
+
+  install -Dm644 "$stage/LICENSE" "$pkgdir/usr/share/licenses/cutsub/LICENSE"
+  install -Dm644 "$stage/THIRD_PARTY_NOTICES.md" "$pkgdir/usr/share/licenses/cutsub/THIRD_PARTY_NOTICES.md"
+}

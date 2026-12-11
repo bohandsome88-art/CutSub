@@ -1,0 +1,70 @@
+import { I18n } from "../i18n.slint";
+import { Theme } from "../theme/theme.slint";
+import { DialogRow, Field } from "../primitives/modal.slint";
+import { NumberField } from "../primitives/number-field.slint";
+
+// Keep seconds as the field's value, so merely focusing a repeating
+// fraction such as 2/60 minutes never changes the saved duration.
+component MinuteField inherits NumberField {
+    precision: 3;
+    step: 1;
+    format(seconds) => { return "\{Math.round(seconds / 60 * 10000) / 10000}"; }
+    parse(text) => {
+        return text == self.format(self.value) ? self.value
+            : text.is-float() ? text.to-float() * 60 : self.value;
+    }
+}
+
+export global Capcut {
+    in property <bool> pc;
+    in property <string> pc-path;
+    in property <float> chunk-seconds;
+    in property <float> overlap-seconds;
+    in property <float> workers;
+    in property <float> tts-batch-size;
+    in property <float> tts-workers;
+    callback path-changed(path:string);
+    callback chunk-changed(value:float);
+    callback overlap-changed(value:float);
+    callback workers-changed(value:float);
+    callback tts-batch-size-changed(value:float);
+    callback tts-workers-changed(value:float);
+}
+export component CapcutConnection inherits VerticalLayout {
+    in property <bool> transcription;
+    spacing: 8px;
+    Text {
+        text: I18n.t("capcut.internet");
+        color: Theme.fg-muted;
+        font-size: Theme.fs;
+        wrap: word-wrap;
+    }
+    if Capcut.pc: DialogRow {
+        label: I18n.t("capcut.pcPath");
+        Field {
+            value: Capcut.pc-path;
+            placeholder: I18n.t("capcut.autoFind");
+            edited(path) => { Capcut.path-changed(path); }
+        }
+    }
+    if root.transcription: DialogRow {
+        label: I18n.t("capcut.chunkMinutes");
+        MinuteField { value:Capcut.chunk-seconds; minimum:30;maximum:600;changed(value)=>{Capcut.chunk-changed(value);} }
+    }
+    if root.transcription: DialogRow {
+        label: I18n.t("capcut.overlapMinutes");
+        MinuteField { value:Capcut.overlap-seconds; minimum:0;maximum:Capcut.chunk-seconds - 1;changed(value)=>{Capcut.overlap-changed(value);} }
+    }
+    if root.transcription: DialogRow {
+        label: I18n.t("capcut.workers");
+        NumberField { value:Capcut.workers; minimum:1;maximum:5;changed(value)=>{Capcut.workers-changed(value);} }
+    }
+    if !root.transcription: DialogRow {
+        label: I18n.t("capcut.ttsBatchSize");
+        NumberField { value:Capcut.tts-batch-size; minimum:1;maximum:60;changed(value)=>{Capcut.tts-batch-size-changed(value);} }
+    }
+    if !root.transcription: DialogRow {
+        label: I18n.t("capcut.ttsWorkers");
+        NumberField { value:Capcut.tts-workers; minimum:1;maximum:60;changed(value)=>{Capcut.tts-workers-changed(value);} }
+    }
+}

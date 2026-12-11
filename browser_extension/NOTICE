@@ -1,0 +1,5 @@
+CutSub Web AI Translator Bridge
+Portions adapted from the CapCap Web AI Translator Bridge, licensed under Apache License 2.0.
+Source snapshot: D:/abc/CapCap/browser_extension (CapCap bridge 9.1.0).
+Modifications 2026-11-29: CutSub namespace and port, authenticated versioned pairing, session isolation, verified replies, standalone packaging.
+Original license is included in LICENSE-CapCap-Apache-2.0.txt. CutSub logos remain under the CutSub project asset license.

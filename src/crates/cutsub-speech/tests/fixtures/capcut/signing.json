@@ -1,0 +1,8 @@
+{
+  "compact": "{\"text\":\"Tiếng Việt & <test>\",\"count\":2}",
+  "stub": "2f1e76305eaf2b3dd264ef2d16b5daa4",
+  "header": "e65ff3f9bc08c686f1d9f3c3d23ec318",
+  "canonical": "a=1&a=%E1%BB%87&z=hello%20world",
+  "vod_url": "https://vod.example.test/top/v1?z=hello+world&a=%E1%BB%87&a=1",
+  "vod_authorization": "AWS4-HMAC-SHA256 Credential=test-access/20261130/sdwdmwlll/vod/aws4_request, SignedHeaders=x-amz-date;x-amz-security-token, Signature=e40d53be47b3ed3c3585df2dfd912fb8a2ee44bb0acebd789936d441fcb3fb9e"
+}

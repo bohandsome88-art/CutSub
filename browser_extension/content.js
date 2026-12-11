@@ -1,0 +1,1030 @@
+// Adapted 2026-11-29 from CapCap browser bridge (Apache-2.0); see NOTICE.
+/**
+ * CutSub Web AI Translator Bridge - Content Script
+ * Automates DOM interaction for ChatGPT (chatgpt.com) and Google Gemini (gemini.google.com)
+ */
+
+(function () {
+  if (window.__cutsubBridgeInjected) {
+    return;
+  }
+  window.__cutsubBridgeInjected = true;
+  console.log("[CutSub Content] Injected successfully into:", window.location.href);
+
+  // Task abort state
+  let abortRequested = false;
+  let completedReply = null;
+
+  // Helper: Report progress back to background service for popup/debugging visibility
+  function reportProgress(phase, details = {}) {
+    try {
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
+        chrome.runtime.sendMessage({
+          type: "CUTSUB_PROGRESS",
+          phase,
+          chars: typeof details.chars === "number" ? details.chars : 0,
+          generating: !!details.generating,
+          platform: details.platform || null,
+          message: details.message || null
+        });
+      }
+    } catch (_) {
+      // Never throw from progress reporting
+    }
+  }
+
+  // Helper: Sleep
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function isVisibleElement(el) {
+    return !!el && !el.closest('[hidden], [aria-hidden="true"]') &&
+      (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+  }
+
+  const STREAMING_SELECTOR = '[aria-busy="true"], [data-is-streaming="true"], [data-message-status="in_progress"], [data-talvt-turn-state="in_progress"], .result-streaming, .streaming';
+  const REPLY_ACTION_SELECTOR = [
+    'button[data-testid="copy-turn-action-button"]', 'button[data-test-id="copy-button"]',
+    'button[data-testid="good-response-turn-action-button"]',
+    'button[aria-label*="Copy" i]', 'button[aria-label*="Sao chép" i]',
+    'button[aria-label*="Good response" i]', 'button[aria-label*="Bad response" i]',
+    'button[aria-label*="Read aloud" i]', 'button[aria-label*="Đọc to" i]',
+    'button[aria-label*="Phản hồi hay" i]', 'button[aria-label*="Phản hồi không hay" i]'
+  ].join(', ');
+
+  // Only inspect the latest answer's own turn. Never use controls belonging to
+  // an earlier answer as proof that the current answer has finished.
+  function replyHasFinished(reply, turn) {
+    if (!reply || !turn || reply.matches(STREAMING_SELECTOR) ||
+        turn.matches(STREAMING_SELECTOR) || turn.querySelector(STREAMING_SELECTOR)) return false;
+    return Array.from(turn.querySelectorAll(REPLY_ACTION_SELECTOR)).some(isVisibleElement);
+  }
+
+  function ownReplyHasFinished(reply, replies, userSelector) {
+    if (!reply || reply.closest(STREAMING_SELECTOR)) return false;
+    // New renderers put action controls beside the message, outside its text
+    // wrapper. Walk outward, stopping before another turn or a user prompt.
+    for (let scope = reply; scope && scope !== document.body; scope = scope.parentElement) {
+      if (replies.some(other => other !== reply && scope.contains(other)) ||
+          scope.querySelector(userSelector)) return false;
+      if (replyHasFinished(reply, scope)) return true;
+    }
+    return false;
+  }
+
+  // Helper: Escape HTML
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // Helper: Wait for any element matching selectors
+  async function waitForElement(selectors, timeoutMs = 15000) {
+    const startTime = Date.now();
+    while (Date.now() - startTime < timeoutMs) {
+      if (abortRequested) {
+        return null;
+      }
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0)) {
+          return el;
+        }
+      }
+      await sleep(200);
+    }
+    return null;
+  }
+
+  // Helper: Clean response text
+  function cleanResponseText(rawText) {
+    if (!rawText) return "";
+    let text = rawText.trim();
+    // Remove Gemini or ChatGPT disclaimer footers if included
+    // Usually innerText of message-content / markdown only has the response
+    return text;
+  }
+
+  function extractJsonCode(el, key) {
+    if (!el || !key) return "";
+    for (const block of el.querySelectorAll('pre, code, [data-d-component="code"], [data-d-component="code-block"]')) {
+      const cleaned = block.cloneNode(true);
+      cleaned.querySelectorAll('button, [data-line-number], [aria-hidden="true"]').forEach(node => node.remove());
+      for (const value of [block.textContent, cleaned.textContent]) {
+        const text = (value || "").trim();
+        try {
+          const data = JSON.parse(text);
+          if (data && !Array.isArray(data) && Object.prototype.hasOwnProperty.call(data, key)) {
+            return text;
+          }
+        } catch (_) { /* Streaming code or an unrelated code example. */ }
+      }
+    }
+    return "";
+  }
+
+  // Helper: Extract text from response container preserving list numbering
+  function extractTextWithListNumbers(el) {
+    if (!el) return "";
+    const clone = el.cloneNode(true);
+
+    // Remove UI noise elements (icons, feedback buttons, action menus)
+    const noise = clone.querySelectorAll(
+      "button, mat-icon, .actions-container, .response-feedback, [aria-hidden='true']"
+    );
+    noise.forEach((n) => n.remove());
+
+    // Process every <ol> in document order with running fallback counter
+    let fallbackCounter = 1;
+    const olList = clone.tagName === "OL" ? [clone] : Array.from(clone.querySelectorAll("ol"));
+    for (const ol of olList) {
+      if (!ol.parentNode && clone !== ol) continue;
+
+      const startAttr = ol.getAttribute("start");
+      const parsedStart = startAttr ? parseInt(startAttr, 10) : NaN;
+      const startNum = Number.isInteger(parsedStart) ? parsedStart : fallbackCounter;
+
+      const lis = Array.from(ol.children).filter((c) => c.tagName === "LI");
+      const liLines = lis.map((li, idx) => {
+        const n = startNum + idx;
+        const text = (li.textContent || "").replace(/\s+/g, " ").trim();
+        return `${n}. ${text}`;
+      });
+
+      if (lis.length > 0) {
+        fallbackCounter = startNum + lis.length;
+      }
+
+      const replacement = document.createTextNode("\n" + liLines.join("\n") + "\n");
+      if (ol.parentNode) {
+        ol.parentNode.replaceChild(replacement, ol);
+      } else {
+        return liLines.join("\n").trim();
+      }
+    }
+
+    // Manual block-aware text extraction
+    function walk(node) {
+      if (!node) return "";
+      if (node.nodeType === 3 /* Node.TEXT_NODE */) {
+        return node.nodeValue || "";
+      }
+      if (node.nodeType !== 1 /* Node.ELEMENT_NODE */) {
+        return "";
+      }
+      const tag = node.tagName.toUpperCase();
+      if (tag === "SCRIPT" || tag === "STYLE") {
+        return "";
+      }
+      if (tag === "BR") {
+        return "\n";
+      }
+
+      let text = "";
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        text += walk(child);
+      }
+
+      if (tag === "LI") {
+        return text.trim() + "\n";
+      }
+      const isBlock = /^(P|DIV|H[1-6]|BLOCKQUOTE|PRE|TR|UL|TABLE|SECTION|ARTICLE|HEADER|FOOTER)$/.test(tag);
+      if (isBlock) {
+        return "\n" + text + "\n";
+      }
+      return text;
+    }
+
+    const raw = walk(clone);
+    const lines = raw.split("\n").map((l) => l.trimEnd());
+    const cleaned = [];
+    let prevEmpty = false;
+    for (const line of lines) {
+      const isEmpty = line.trim().length === 0;
+      if (isEmpty) {
+        if (!prevEmpty && cleaned.length > 0) {
+          cleaned.push("");
+        }
+        prevEmpty = true;
+      } else {
+        cleaned.push(line);
+        prevEmpty = false;
+      }
+    }
+
+    return cleaned.join("\n").trim();
+  }
+
+  // Helper: Insert prompt text into composer preserving newlines
+  async function insertPromptText(composer, prompt, useEditorInput = false) {
+    // Focus and clear composer
+    composer.focus();
+    await sleep(100);
+
+    if (composer.tagName === "TEXTAREA") {
+      composer.value = "";
+      composer.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      try {
+        // Scope selection to this editor. Document-wide selectAll can select
+        // the conversation when another popup steals focus during the await.
+        composer.focus();
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(composer);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand("delete", false, null);
+      } catch (e) {
+        // ignore
+      }
+      composer.innerHTML = "";
+    }
+
+    // Let ChatGPT's editor process an actual editing operation before falling
+    // back to DOM assignment, which can leave its internal document empty.
+    if (useEditorInput && composer.isContentEditable) {
+      try {
+        composer.focus();
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(composer);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand("insertText", false, prompt);
+        await sleep(300);
+        const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
+        if (normalize(composer.innerText) === normalize(prompt)) return;
+      } catch (_) {
+        // Older editors may only support the paste fallback below.
+      }
+    }
+
+    // Try synthetic paste first to preserve newlines in rich editors (ProseMirror / Quill)
+    try {
+      const dt = new DataTransfer();
+      dt.setData("text/plain", prompt);
+      composer.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+    } catch (e) {
+      // ignore
+    }
+
+    await sleep(300);
+
+    const currentText = (composer.tagName === "TEXTAREA" ? composer.value : composer.innerText) || "";
+    const promptLenNoNl = prompt.replace(/[\r\n]+/g, "").length;
+
+    // Fallback if composer text is still empty or clearly shorter than 80% of prompt length without newlines
+    if (!currentText || currentText.trim().length === 0 || currentText.length < promptLenNoNl * 0.8) {
+      if (composer.tagName === "TEXTAREA") {
+        composer.value = prompt;
+      } else {
+        const lines = prompt.split(/\r?\n/);
+        const html = lines
+          .map((line) => {
+            if (line.length === 0 || line.trim().length === 0) {
+              return "<p><br></p>";
+            }
+            return `<p>${escapeHtml(line)}</p>`;
+          })
+          .join("");
+        composer.innerHTML = html;
+      }
+    }
+
+    // Always dispatch input/change events for state synchronization
+    composer.dispatchEvent(
+      new InputEvent("input", { bubbles: true, cancelable: true, inputType: "insertText", data: prompt })
+    );
+    composer.dispatchEvent(new Event("input", { bubbles: true }));
+    composer.dispatchEvent(new Event("change", { bubbles: true }));
+
+    await sleep(350);
+  }
+
+  /**
+   * Wait for a new answer AND positive completion UI on that answer's turn.
+   * Timeouts only reject: elapsed time or a pause in text never means success.
+   */
+  async function waitForReplyComplete({
+    getLatestText,
+    isGenerating,
+    isComplete,
+    getLatestNode,
+    initialNode = null,
+    getCount,
+    initialCount,
+    initialText = "",
+    platformName = "AI",
+    platform = "ai"
+  }) {
+    const startTime = Date.now();
+    let lastProgressReportAt = 0;
+    const MAX_TOTAL_TIMEOUT_MS = 600000;  // 10 minutes max total
+
+    let observer = null;
+    let timerId = null;
+
+    try {
+      return await new Promise((resolve, reject) => {
+        let isSettled = false;
+
+        function done(fn, arg) {
+          if (isSettled) return;
+          isSettled = true;
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+          if (observer) {
+            try { observer.disconnect(); } catch (_) {}
+            observer = null;
+          }
+          fn(arg);
+        }
+
+        function check() {
+          if (isSettled) return;
+
+          if (abortRequested) {
+            done(reject, new Error("Đã hủy bởi CutSub."));
+            return;
+          }
+
+          const now = Date.now();
+
+          // Safeguard against a broken page. This never accepts partial output.
+          if (now - startTime > MAX_TOTAL_TIMEOUT_MS) {
+            done(reject, new Error(`Quá thời gian chờ phản hồi từ ${platformName} (Timeout 600s).`));
+            return;
+          }
+
+          // 2. Generation & stability checks
+          let count, text, generating, complete, node;
+          try {
+            count = getCount ? getCount() : 0;
+            text = (getLatestText ? getLatestText() : "") || "";
+            generating = isGenerating ? isGenerating() : false;
+            complete = isComplete ? isComplete() : false;
+            node = getLatestNode ? getLatestNode() : null;
+          } catch (error) {
+            // Exceptions inside an observer/timer otherwise leave this promise
+            // pending forever, with no error returned to the desktop.
+            done(reject, new Error(`Cannot read ${platformName} reply: ${error.message || error}`));
+            return;
+          }
+
+          // Progress report: phase "waiting_reply", throttled to at most once per second
+          if (now - lastProgressReportAt >= 1000) {
+            lastProgressReportAt = now;
+            reportProgress("waiting_reply", {
+              platform,
+              chars: text.length,
+              generating: !!generating
+            });
+          }
+
+          // SPA renderers can replace/reuse a message container without
+          // increasing its count. Compare with the response BEFORE sending.
+          if (count > initialCount || (node && node !== initialNode) || (text.trim() && text !== initialText)) {
+            if (!generating && complete && text.trim().length > 0) {
+              console.log(`[CutSub Content] ${platformName} response received successfully (length: ${text.length})`);
+              reportProgress("reply_received", {
+                platform,
+                chars: text.length
+              });
+              done(resolve, cleanResponseText(text));
+              return;
+            }
+          }
+        }
+
+        // Attach MutationObserver for immediate re-check (not throttled by Chrome in background tabs)
+        if (typeof MutationObserver !== "undefined" && document.body) {
+          try {
+            observer = new MutationObserver(() => {
+              check();
+            });
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true,
+              characterData: true,
+              attributes: true,
+              attributeFilter: ['class', 'aria-busy', 'aria-hidden', 'hidden', 'disabled', 'data-is-streaming', 'data-message-status', 'data-talvt-turn-state']
+            });
+          } catch (e) {
+            console.warn("[CutSub Content] Failed to attach MutationObserver:", e);
+          }
+        }
+
+        // Fallback timer polling at 500ms
+        timerId = setInterval(check, 500);
+
+        // Initial check
+        check();
+      });
+    } finally {
+      if (observer) {
+        try { observer.disconnect(); } catch (_) {}
+        observer = null;
+      }
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+  }
+
+  // ==========================================
+  // ChatGPT Automation
+  // ==========================================
+  const ChatGPT = {
+    composerSelectors: [
+      "#prompt-textarea",
+      "div#prompt-textarea[contenteditable='true']",
+      "div.ProseMirror[contenteditable='true']",
+      "textarea[data-id='root']",
+      "div[contenteditable='true'][tabindex='0']",
+      "textarea"
+    ],
+
+    sendButtonSelectors: [
+      'button#composer-submit-button',
+      'button[data-testid="send-button"]',
+      'button[data-testid="composer-send-button"]',
+      'button.send-button',
+      'button[aria-label*="Send" i]',
+      'button[aria-label*="Gửi" i]'
+    ],
+
+    stopButtonSelectors: [
+      'button[data-testid="composer-stop-button"]',
+      'button[data-testid="stop-button"]',
+      'button[aria-label*="Stop" i]',
+      'button[aria-label*="Dừng" i]'
+    ],
+
+    assistantSelectors: [
+      '[data-markdown-text-style="assistant-message"]',
+      '[data-dil-response]',
+      '[data-message-author-role="assistant"]',
+      '[data-turn="assistant"]',
+      'article[data-testid^="conversation-turn-"]:has([data-message-author-role="assistant"])',
+      'div.agent-turn'
+    ],
+
+    isGenerating() {
+      for (const sel of this.stopButtonSelectors) {
+        if (Array.from(document.querySelectorAll(sel)).some(isVisibleElement)) {
+          return true;
+        }
+      }
+      return false;
+    },
+
+    getAssistantMessages() {
+      // Query all supported layouts together in document order. Older turns
+      // can retain role attributes while the newest turn uses an agent wrapper.
+      const messages = Array.from(document.querySelectorAll(this.assistantSelectors.join(", ")));
+      // Keep one outer container per turn, rather than counting both an article
+      // and its nested assistant message as separate replies.
+      return messages.filter((message) => !messages.some((other) =>
+        other !== message && other.contains(message)
+      ));
+    },
+
+    getAssistantText(el, jsonReplyKey = "") {
+      if (!el) return "";
+      const json = extractJsonCode(el, jsonReplyKey);
+      if (json) return json;
+      const blocks = Array.from(el.querySelectorAll('[data-dil-response], .markdown, .prose, div.whitespace-pre-wrap'));
+      const roots = blocks.filter((block) => !blocks.some((other) =>
+        other !== block && other.contains(block)
+      ));
+      // ChatGPT may split an answer across several markdown containers. Reading
+      // only querySelector's first match can return an empty streaming shell.
+      const text = roots.map(extractTextWithListNumbers).filter(Boolean).join("\n\n");
+      return text || extractTextWithListNumbers(el);
+    },
+
+    latestReply() {
+      return Array.from(this.getAssistantMessages()).at(-1) || null;
+    },
+
+    isReplyComplete() {
+      const reply = this.latestReply();
+      const users = document.querySelectorAll('[data-message-author-role="user"], [data-markdown-text-style="user-message"], [data-turn="user"]');
+      const latestUser = users[users.length - 1];
+      if (latestUser && reply &&
+          !(latestUser.compareDocumentPosition(reply) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+      return ownReplyHasFinished(reply, this.getAssistantMessages(),
+        '[data-message-author-role="user"], [data-markdown-text-style="user-message"], [data-turn="user"]');
+    },
+
+    async submitPrompt(composer) {
+      const userCount = () => document.querySelectorAll('[data-message-author-role="user"], [data-markdown-text-style="user-message"], [data-turn="user"]').length;
+      const initialUserCount = userCount();
+      const initialAssistantCount = this.getAssistantMessages().length;
+      const initialReply = this.latestReply();
+      const initialReplyText = this.getAssistantText(initialReply);
+      const draft = (composer.value || composer.innerText || "").trim();
+      const readyDeadline = Date.now() + 15000;
+      let button = null;
+      while (Date.now() < readyDeadline) {
+        if (abortRequested) throw new Error("ChatGPT submission canceled by CutSub.");
+        const scope = composer.closest("form") || document;
+        const selectors = [...this.sendButtonSelectors, ...(scope !== document ? ['button[type="submit"]'] : [])];
+        button = selectors.flatMap((sel) => Array.from(scope.querySelectorAll(sel))).find((btn) =>
+          (btn.offsetWidth > 0 || btn.offsetHeight > 0 || btn.getClientRects().length > 0) &&
+          !btn.disabled && btn.getAttribute("aria-disabled") !== "true"
+        );
+        if (button) break;
+        await sleep(200);
+      }
+      if (!button) {
+        const editor = document.querySelector('#prompt-textarea') || composer;
+        const chars = (editor.value || editor.innerText || '').length;
+        throw new Error(`ChatGPT send button is unavailable or disabled. editor_chars=${chars}, generating=${this.isGenerating()}, visibility=${document.visibilityState}. Check the chat window and try again.`);
+      }
+
+      button.click();
+      // A click is not proof of submission. Wait for the page to accept the
+      // message; never retry a click here, which could submit a duplicate.
+      const acceptedDeadline = Date.now() + 60000;
+      while (Date.now() < acceptedDeadline) {
+        if (abortRequested) throw new Error("ChatGPT submission canceled by CutSub.");
+        const reply = this.latestReply();
+        const currentDraft = document.querySelector('#prompt-textarea') || composer;
+        if (userCount() > initialUserCount || this.isGenerating() ||
+            this.getAssistantMessages().length > initialAssistantCount ||
+            (reply && (reply !== initialReply || this.getAssistantText(reply) !== initialReplyText)) ||
+            (draft && !(currentDraft.value || currentDraft.innerText || "").trim())) return;
+        await sleep(200);
+      }
+      throw new Error("ChatGPT did not accept the prompt after clicking Send. Check the chat window and try again.");
+    },
+
+    isTemporaryChat() {
+      // Match CapCap's requested temporary-chat route; optional banners vary
+      // by renderer and language. An explicit visible off-state still vetoes it.
+      if (new URL(location.href).searchParams.get("temporary-chat") !== "true") return false;
+      const inactive = Array.from(document.querySelectorAll('[data-testid*="temporary-chat"][aria-pressed="false"], [data-testid*="temporary-chat"][aria-checked="false"], [data-testid*="temporary-chat"][data-state="off"], [role="switch"][aria-checked="false"][aria-label*="temporary" i], button[aria-pressed="false"][aria-label*="temporary" i], button[aria-checked="false"][aria-label*="temporary" i], button[aria-pressed="false"][aria-label*="tạm thời" i], button[aria-checked="false"][aria-label*="tạm thời" i]'))
+        .some(isVisibleElement);
+      return !inactive;
+    },
+    async ensureTemporaryChat(timeoutMs = 15000) {
+      const deadline = Date.now() + timeoutMs;
+      let toggled = false;
+      while (Date.now() < deadline) {
+        if (abortRequested) throw new Error("Temporary chat verification cancelled");
+        if (this.isTemporaryChat()) return;
+        // The URL requests private mode; an explicit off-state control may still
+        // need activation after hydration before using the requested route.
+        if (!toggled && new URL(location.href).searchParams.get("temporary-chat") === "true") {
+          const control = Array.from(document.querySelectorAll('[data-testid*="temporary-chat"][aria-pressed="false"], [data-testid*="temporary-chat"][aria-checked="false"], [data-testid*="temporary-chat"][data-state="off"], [role="switch"][aria-checked="false"][aria-label*="temporary" i], button[aria-pressed="false"][aria-label*="temporary" i], button[aria-checked="false"][aria-label*="temporary" i], button[aria-pressed="false"][aria-label*="tạm thời" i], button[aria-checked="false"][aria-label*="tạm thời" i]'))
+            .find(el => isVisibleElement(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true');
+          if (control) {
+            toggled = true;
+            control.click();
+            if (this.isTemporaryChat()) return;
+          }
+        }
+        await sleep(200);
+      }
+      throw new Error("Cannot verify ChatGPT Temporary Chat. No subtitle prompt was sent. Check the browser window.");
+    },
+    async typeAndSend(prompt, platform = "chatgpt", jsonReplyKey = "") {
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+      const composer = await waitForElement(this.composerSelectors, 15000);
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+      if (!composer) {
+        const pageHint = ` (trang hiện tại: ${document.title || location.href}) - có thể cần đăng nhập hoặc xác minh Cloudflare trong cửa sổ này.`;
+        throw new Error(`Không tìm thấy ô nhập câu lệnh ChatGPT (Composer textarea).${pageHint}`);
+      }
+
+      // Record count before sending
+      const initialMessages = this.getAssistantMessages();
+      const initialAssistantCount = initialMessages.length;
+      const initialAssistantText = initialMessages.length
+        ? this.getAssistantText(initialMessages[initialMessages.length - 1], jsonReplyKey) : "";
+
+      // Check abort before inserting text
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+
+      // Phase: "typing" before inserting prompt
+      reportProgress("typing", { platform, chars: prompt.length });
+
+      // Insert prompt text preserving newlines
+      await insertPromptText(composer, prompt, true);
+
+      // Check abort right before sending
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+
+      const userCount = () => document.querySelectorAll('[data-message-author-role="user"], [data-markdown-text-style="user-message"], [data-turn="user"]').length;
+      const initialUserCount = userCount();
+      await this.submitPrompt(composer);
+
+      // Phase: "sent" after clicking send / Enter
+      reportProgress("sent", { platform, chars: 0 });
+
+      console.log("[CutSub Content] ChatGPT prompt submitted, waiting for response...");
+
+      return await waitForReplyComplete({
+        getCount: () => this.getAssistantMessages().length,
+        initialCount: initialAssistantCount,
+        initialText: initialAssistantText,
+        initialNode: initialMessages[initialMessages.length - 1] || null,
+        getLatestNode: () => this.latestReply(),
+        isComplete: () => userCount() > initialUserCount && this.isReplyComplete(),
+        getLatestText: () => {
+          const msgs = this.getAssistantMessages();
+          return msgs.length > 0 ? this.getAssistantText(msgs[msgs.length - 1], jsonReplyKey) : "";
+        },
+        isGenerating: () => this.isGenerating(),
+        platformName: "ChatGPT",
+        platform: platform
+      });
+    }
+  };
+
+  // ==========================================
+  // Google Gemini Automation
+  // ==========================================
+  const Gemini = {
+    composerSelectors: [
+      "rich-textarea .ql-editor",
+      "rich-textarea div[contenteditable='true']",
+      "div.ql-editor[contenteditable='true']",
+      "div[contenteditable='true'][role='textbox']",
+      "rich-textarea",
+      "div[aria-label*='prompt' i]",
+      "div[aria-label*='nhập' i]"
+    ],
+
+    sendButtonSelectors: [
+      "button.send-button",
+      "button[data-test-id='send-button']",
+      "button[aria-label*='Send' i]",
+      "button[aria-label*='Gửi' i]",
+      "button.send-button-container"
+    ],
+
+    stopButtonSelectors: [
+      "button[aria-label*='Stop' i]",
+      "button[aria-label*='Dừng' i]",
+      "button[aria-label*='Ngừng tạo' i]",
+      "button[aria-label*='Stop response' i]",
+      "button[data-test-id='stop-button']",
+      ".stop-generating-button",
+      ".is-generating"
+    ],
+
+    responseSelectors: [
+      "message-content",
+      "model-response",
+      ".model-response-text",
+      "div[data-test-id='model-response']",
+      ".response-container"
+    ],
+
+    isGenerating() {
+      for (const sel of this.stopButtonSelectors) {
+        if (Array.from(document.querySelectorAll(sel)).some(isVisibleElement)) {
+          return true;
+        }
+      }
+      return false;
+    },
+
+    getResponses() {
+      const turns = document.querySelectorAll('model-response');
+      if (turns.length) return turns;
+      const responses = Array.from(document.querySelectorAll('message-content, .model-response-text, div[data-test-id="model-response"]'));
+      return responses.filter(el => !responses.some(other => other !== el && other.contains(el)));
+    },
+
+    getResponseText(el, jsonReplyKey = "") {
+      if (!el) return "";
+      return extractJsonCode(el, jsonReplyKey) || extractTextWithListNumbers(el);
+    },
+
+    latestReply() {
+      return Array.from(this.getResponses()).at(-1) || null;
+    },
+
+    isReplyComplete() {
+      const reply = this.latestReply();
+      const users = document.querySelectorAll('user-query');
+      const latestUser = users[users.length - 1];
+      if (latestUser && reply &&
+          !(latestUser.compareDocumentPosition(reply) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+      return replyHasFinished(reply, reply?.closest('model-response') || reply);
+    },
+
+    temporaryChatButtons() {
+      return Array.from(document.querySelectorAll('button, [role="button"]')).filter((button) =>
+        /temporary chat|cuộc trò chuyện tạm thời/i.test(button.getAttribute("aria-label") || "")
+      );
+    },
+
+    isTemporaryChat() {
+      // Gemini places the entry button inside main even in normal chats.
+      // Its icon alone is NOT evidence that temporary mode is active.
+      // These active-state classes persist after the welcome card disappears.
+      if (document.querySelector('chat-window.is-temporary-chat, .temp-chat-button.temp-chat-on')) return true;
+      if (this.temporaryChatButtons().some((button) =>
+        button.getAttribute("aria-pressed") === "true" || button.getAttribute("aria-checked") === "true"
+      )) return true;
+      return false;
+    },
+
+    async ensureTemporaryChat(timeoutMs = 15000) {
+      const deadline = Date.now() + timeoutMs;
+      let clicked = false;
+      while (Date.now() < deadline) {
+        if (abortRequested) throw new Error("Gemini temporary chat setup canceled.");
+        if (this.isTemporaryChat()) return;
+        if (!clicked) {
+          const button = this.temporaryChatButtons().find((button) =>
+            !button.disabled && button.getAttribute("aria-disabled") !== "true" &&
+            (button.offsetWidth > 0 || button.offsetHeight > 0 || button.getClientRects().length > 0)
+          );
+          if (button) {
+            button.click();
+            clicked = true;
+          }
+        }
+        await sleep(200);
+      }
+      throw new Error("Cannot verify Gemini Temporary Chat. No prompt was sent. Enable Temporary Chat in Gemini or turn off Temporary Chat in CutSub to use saved chats.");
+    },
+
+    async cleanupChat() {
+      try {
+        // Try clicking "New chat" button
+        const newChatSelectors = [
+          'button[aria-label*="New chat" i]',
+          'button[aria-label*="Cuộc trò chuyện mới" i]',
+          'a[href="/app"]',
+          '.new-conversation-button'
+        ];
+        for (const sel of newChatSelectors) {
+          const btn = document.querySelector(sel);
+          if (btn) {
+            btn.click();
+            await sleep(500);
+            return true;
+          }
+        }
+        // Fallback: reload app
+        window.location.href = "https://gemini.google.com/app";
+        return true;
+      } catch (err) {
+        console.warn("[CutSub Content] Gemini cleanup error:", err);
+        return false;
+      }
+    },
+
+    async typeAndSend(prompt, platform = "gemini", temporaryChat = false, jsonReplyKey = "") {
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+      if (temporaryChat) await this.ensureTemporaryChat();
+      const composer = await waitForElement(this.composerSelectors, 15000);
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+      if (!composer) {
+        const pageHint = ` (trang hiện tại: ${document.title || location.href}) - có thể cần đăng nhập hoặc xác minh Cloudflare trong cửa sổ này.`;
+        throw new Error(`Không tìm thấy ô nhập câu lệnh Google Gemini (Composer).${pageHint}`);
+      }
+
+      // Record count before sending
+      const initialResponses = this.getResponses();
+      const initialResponseCount = initialResponses.length;
+      const initialResponseText = initialResponses.length
+        ? this.getResponseText(initialResponses[initialResponses.length - 1], jsonReplyKey) : "";
+
+      // Check abort before inserting text
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+
+      // Phase: "typing" before inserting prompt
+      reportProgress("typing", { platform, chars: prompt.length });
+
+      // Insert prompt text preserving newlines
+      await insertPromptText(composer, prompt);
+
+      // Check abort right before sending
+      if (abortRequested) {
+        throw new Error("Đã hủy bởi CutSub.");
+      }
+
+      const userCount = () => document.querySelectorAll('user-query').length;
+      const initialUserCount = userCount();
+      // Find and click send button
+      let sent = false;
+      for (const sel of this.sendButtonSelectors) {
+        const btn = document.querySelector(sel);
+        if (btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true") {
+          btn.click();
+          sent = true;
+          break;
+        }
+      }
+
+      // Fallback: send Enter keydown
+      if (!sent) {
+        const enterEvent = new KeyboardEvent("keydown", {
+          key: "Enter",
+          code: "Enter",
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true
+        });
+        composer.dispatchEvent(enterEvent);
+      }
+
+      // Phase: "sent" after clicking send / Enter
+      reportProgress("sent", { platform, chars: 0 });
+
+      console.log("[CutSub Content] Gemini prompt submitted, waiting for response...");
+
+      return await waitForReplyComplete({
+        getCount: () => this.getResponses().length,
+        initialCount: initialResponseCount,
+        initialText: initialResponseText,
+        initialNode: initialResponses[initialResponses.length - 1] || null,
+        getLatestNode: () => this.latestReply(),
+        isComplete: () => userCount() > initialUserCount && this.isReplyComplete(),
+        getLatestText: () => {
+          const resps = this.getResponses();
+          return resps.length > 0 ? this.getResponseText(resps[resps.length - 1], jsonReplyKey) : "";
+        },
+        isGenerating: () => this.isGenerating(),
+        platformName: "Google Gemini",
+        platform: platform
+      });
+    }
+  };
+
+  // ==========================================
+  // Message Listener from Background Service
+  // ==========================================
+  async function startFreshChat(platform, temporaryChat) {
+    const isGPT = platform === "chatgpt";
+    const api = isGPT ? ChatGPT : Gemini;
+    const replies = () => isGPT ? api.getAssistantMessages() : api.getResponses();
+    const userSelector = isGPT
+      ? '[data-message-author-role="user"], [data-markdown-text-style="user-message"], [data-turn="user"]'
+      : 'user-query';
+    const empty = () => replies().length === 0 && !document.querySelector(userSelector);
+    if (!empty()) {
+      const selectors = isGPT
+        ? ['button[data-testid="create-new-chat-button"]', 'a[data-testid="create-new-chat-button"]', 'button[aria-label*="New chat" i]', 'a[href="/"]', 'a[href="/?temporary-chat=true"]']
+        : ['button[aria-label*="New chat" i]', 'button[aria-label*="Cuộc trò chuyện mới" i]', 'a[href="/app"]', '.new-conversation-button'];
+      const button = selectors.flatMap(sel => [...document.querySelectorAll(sel)]).find(el =>
+        isVisibleElement(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true');
+      if (!button) throw new Error("New chat control unavailable.");
+      button.click();
+    }
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      if (abortRequested) throw new Error("Fresh chat setup canceled.");
+      const composer = api.composerSelectors.map(sel => document.querySelector(sel)).find(isVisibleElement);
+      if (empty() && composer) {
+        if (temporaryChat) {
+          if (isGPT) {
+            if (new URL(location.href).searchParams.get('temporary-chat') !== 'true') {
+              throw new Error("Temporary Chat URL must be restored before sending.");
+            }
+          } else {
+            await Gemini.ensureTemporaryChat();
+          }
+        }
+        if (empty()) return;
+      }
+      await sleep(200);
+    }
+    throw new Error("Cannot verify empty chat. No prompt was sent.");
+  }
+
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === "CUTSUB_READ_REPLY") {
+      const api = request.platform === 'chatgpt' ? ChatGPT : Gemini;
+      const node = api.latestReply();
+      if (!completedReply || completedReply.taskId !== request.task_id || completedReply.node !== node ||
+          api.isGenerating() || !api.isReplyComplete()) {
+        sendResponse({ success: false, error: `Cannot re-read same completed turn. visibility=${document.visibilityState}` });
+      } else {
+        const key = completedReply.jsonReplyKey;
+        const text = request.platform === 'chatgpt' ? api.getAssistantText(node, key) : api.getResponseText(node, key);
+        sendResponse({ success: true, text, completed: true, temporary_chat: completedReply.temporaryVerified === true, diagnostics: `visibility=${document.visibilityState} focused=${document.hasFocus()} generating=false same_turn=true` });
+      }
+      return false;
+    }
+    if (["CUTSUB_NEW_CHAT", "CUTSUB_TRANSLATE"].includes(request.action)) {
+      const hostname = window.location.hostname;
+      const matches = request.platform === "chatgpt"
+        ? ["chatgpt.com", "chat.openai.com"].includes(hostname)
+        : request.platform === "gemini" && hostname === "gemini.google.com";
+      if (!matches) {
+        sendResponse({ success: false, error: "Translation platform does not match this browser tab. No prompt was sent." });
+        return false;
+      }
+    }
+    if (request.action === "CUTSUB_NEW_CHAT") {
+      abortRequested = false;
+      (async () => {
+        try {
+          await startFreshChat(request.platform, request.temporary_chat !== false);
+          sendResponse({ success: true });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
+    }
+    console.log("[CutSub Content] Message received:", request.action);
+
+    if (request.action === "CUTSUB_ABORT") {
+      abortRequested = true;
+      sendResponse({ ok: true });
+      return false;
+    }
+
+    if (request.action === "PING") {
+      sendResponse({ status: "ok", url: window.location.href });
+      return false;
+    }
+
+    if (request.action === "CUTSUB_CLEANUP_CHAT") {
+      (async () => {
+        try {
+          if (window.location.hostname.includes("gemini.google.com")) {
+            await Gemini.cleanupChat();
+          }
+          sendResponse({ success: true });
+        } catch (e) {
+          sendResponse({ success: false, error: e.message });
+        }
+      })();
+      return true;
+    }
+
+    if (request.action === "CUTSUB_TRANSLATE") {
+      abortRequested = false;
+      completedReply = null;
+      const isChatGPT =
+        request.platform === "chatgpt" ||
+        window.location.hostname.includes("chatgpt.com") ||
+        window.location.hostname.includes("chat.openai.com");
+      const platform = isChatGPT ? "chatgpt" : "gemini";
+      const jsonReplyKey = request.json_reply_key || "";
+
+      (async () => {
+        try {
+          let resultText = "";
+          if (request.temporary_chat !== false) {
+            if (isChatGPT) await ChatGPT.ensureTemporaryChat();
+            else await Gemini.ensureTemporaryChat();
+          }
+          const temporaryVerified = request.temporary_chat !== false && (isChatGPT ? ChatGPT.isTemporaryChat() : Gemini.isTemporaryChat());
+          if (isChatGPT) {
+            resultText = await ChatGPT.typeAndSend(request.prompt, platform, jsonReplyKey);
+          } else {
+            resultText = await Gemini.typeAndSend(request.prompt, platform, request.temporary_chat !== false, jsonReplyKey);
+          }
+
+          completedReply = { temporaryVerified, taskId: request.task_id, node: isChatGPT ? ChatGPT.latestReply() : Gemini.latestReply(), jsonReplyKey };
+          const result = { success: true, text: resultText, completed: true, temporary_chat: temporaryVerified, diagnostics: `visibility=${document.visibilityState} focused=${document.hasFocus()} generating=false` };
+          try { chrome.runtime.sendMessage({ type: "CUTSUB_RESULT", task_id: request.task_id, ...result }); } catch (_) {}
+          sendResponse(result);
+        } catch (err) {
+          console.error("[CutSub Content] Translation error:", err);
+          reportProgress("error", {
+            platform,
+            message: err.message || String(err)
+          });
+          const result = { success: false, error: err.message || String(err) };
+          try { chrome.runtime.sendMessage({ type: "CUTSUB_RESULT", task_id: request.task_id, ...result }); } catch (_) {}
+          sendResponse(result);
+        }
+      })();
+      return true; // Keep asynchronous sendResponse channel open
+    }
+  });
+})();

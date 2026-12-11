@@ -1,0 +1,18 @@
+[package]
+name = "cutsub-translation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Text-only subtitle translation contracts, prompts and validation."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+url = "2"
+regex = "1"
+html-escape = "0.2"
+
+[lints]
+workspace = true

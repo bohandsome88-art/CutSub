@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Jareer Abdullah and Concat contributors
+
+import { Theme } from "../theme/theme.slint";
+import { Glyph, Icon } from "../icons.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// Inspector tab chips use the library header's selection styling.
+// The library remains independent and keeps its original implementation.
+export component PaneTab inherits Rectangle {
+    in property <string> label;
+    in property <Glyph> glyph;
+    in property <bool> current;
+    in property <bool> hovered;
+    /// Inspector tabs keep their mark beside the word; library tabs keep it above.
+    in property <bool> inline-label: false;
+
+    // flex-auto, not flex-1: the label is the basis and only the surplus is
+    // shared, so "Transitions" is never crammed to make room for padding
+    // around "Text". A Slint layout distributes spare width on top of each
+    // child's own preferred width, which is the same rule.
+    horizontal-stretch: 1;
+    border-radius: Theme.r-sm;
+    // The current page is a chip lifted out of the track. Slint has no
+    // box-shadow, so the value step carries the lift alone — which is why this
+    // is `field` and not the lighter `field-hover`, whose job is to answer the
+    // pointer.
+    background: root.current ? Theme.field : Colors.transparent;
+
+    animate background { duration: 120ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+
+    // The mark and the label share one tint, so a chip lights up as one thing
+    // under the pointer and not as a glyph that answers and a word that
+    // follows.
+    property <brush> tint: (root.current || root.hovered) ? Theme.fg : Theme.fg-muted;
+
+    animate tint { duration: 140ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+
+    // Two lines in the 40px a chip gets inside the strip: 13px of mark, 2px of
+    // air, then the label at fs-sm, with 6px above and below so the two
+    // lines sit in the chip rather than against its edges. The strip is 52px
+    // so the three pane headers keep one edge across the window (see
+    // PaneHeader).
+    if !root.inline-label: VerticalLayout {
+        padding-top: 6px;
+        padding-bottom: 6px;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 2px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            Icon {
+                glyph: root.glyph;
+                size: 13px;
+                tint: root.tint;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.tint;
+            font-size: Theme.fs-sm;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    if root.inline-label: HorizontalLayout {
+        padding-top: 6px;
+        padding-bottom: 6px;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 6px;
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+            Icon { glyph: root.glyph; size: 13px; tint: root.tint; }
+        }
+        Text {
+            text: root.label;
+            color: root.tint;
+            font-size: Theme.fs-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    @children
+}
+
+component PaneTabsEnd inherits Rectangle {
+    in property <Glyph> glyph;
+    in property <brush> fade;
+
+    callback clicked();
+
+    y: 0;
+    width: 22px;
+    background: root.fade;
+
+    Rectangle {
+        x: root.glyph == Glyph.chevron-left ? 2px : parent.width - self.width - 2px;
+        y: (parent.height - self.height) / 2;
+        width: 16px;
+        height: 16px;
+        border-radius: Theme.r-xs;
+        background: touch.has-hover ? Theme.field-hover : Theme.field;
+
+        Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            glyph: root.glyph;
+            size: 10px;
+            weight: 2.4;
+            tint: touch.has-hover ? Theme.fg : Theme.fg-muted;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+
+export component PaneTabs inherits Rectangle {
+    in property <[string]> options;
+    in property <[Glyph]> icons;
+    in-out property <int> current;
+    callback changed(index: int);
+
+    property <bool> ring;
+    height: 44px;
+    min-width: 0px;
+    horizontal-stretch: 1;
+    border-radius: Theme.r;
+    clip: true;
+    property <length> strip-floor: Math.min(0px, strip.width - strip.content-width);
+
+    function clamp-strip() {
+        strip.content-x = Math.max(root.strip-floor, Math.min(0px, strip.content-x));
+    }
+
+    function reveal(start: length, span: length) {
+        if (start + strip.content-x < 0px) {
+            strip.content-x = Math.max(root.strip-floor, -start);
+        } else if (start + span + strip.content-x > strip.width) {
+            strip.content-x = Math.max(root.strip-floor, Math.min(0px, strip.width - start - span));
+        }
+    }
+
+    function select(index: int) {
+        if (index >= 0 && index < root.options.length) {
+            root.current = index;
+            root.changed(index);
+        }
+    }
+
+    fs := FocusScope {
+        focus-gained(reason) => { root.ring = reason == FocusReason.tab-navigation; }
+        focus-lost(reason) => { root.ring = false; }
+        key-pressed(event) => {
+            if (root.options.length == 0) { return EventResult.reject; }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                root.select(Math.mod(root.current + 1, root.options.length));
+                return EventResult.accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                root.select(Math.mod(root.current - 1 + root.options.length, root.options.length));
+                return EventResult.accept;
+            }
+            return EventResult.reject;
+        }
+    }
+
+    // Match the library strip: tabs keep their preferred widths and the
+    // viewport clips/scrolls them when the inspector is made narrower.
+    strip := Flickable {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        interactive: false;
+        content-width: Math.max(self.width, chips.preferred-width);
+        content-height: self.height;
+        animate content-x { duration: 180ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+        changed width => { root.clamp-strip(); }
+        changed content-width => { root.clamp-strip(); }
+
+        chips := HorizontalLayout {
+            x: 0;
+            y: 0;
+            width: strip.content-width;
+            height: strip.height;
+            padding: 2px;
+            spacing: 2px;
+            for option[index] in root.options: PaneTab {
+                inline-label: true;
+                label: option;
+                glyph: root.icons[index];
+                current: root.current == index;
+                hovered: touch.has-hover;
+                changed current => {
+                    if (self.current) { root.reveal(self.x, self.width); }
+                }
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { fs.focus(); root.select(index); }
+                }
+            }
+        }
+    }
+
+    if strip.content-x < 0px: PaneTabsEnd {
+        x: 0;
+        height: parent.height;
+        glyph: Glyph.chevron-left;
+        fade: @linear-gradient(90deg, Theme.panel 60%, transparent);
+        clicked => { strip.content-x = Math.min(0px, strip.content-x + strip.width * 0.6); }
+    }
+    if strip.content-x > root.strip-floor: PaneTabsEnd {
+        x: parent.width - self.width;
+        height: parent.height;
+        glyph: Glyph.chevron-right;
+        fade: @linear-gradient(270deg, Theme.panel 60%, transparent);
+        clicked => { strip.content-x = Math.max(root.strip-floor, strip.content-x - strip.width * 0.6); }
+    }
+
+    FocusRing { active: root.ring; radius: Theme.r; }
+}
