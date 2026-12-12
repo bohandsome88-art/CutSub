@@ -17,15 +17,15 @@ serde_json.workspace = true
 # Model downloads. Blocking on purpose: downloads run on their own thread,
 # and an async HTTP stack would be a second runtime's worth of dependencies
 # for one GET.
-ureq = "2"
-base64 = "0.22"
+ureq = "3"
+base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 crc32fast = "1"
-hmac = "0.12"
-md-5 = "0.10"
-rand = "0.8"
-rsa = "0.9"
-sha2 = "0.10"
+hmac = "0.13"
+md-5 = "0.11"
+rand = "0.10"
+rsa = "0.10"
+sha2 = "0.11"
 url = "2"
 tempfile = "3"
 
@@ -70,8 +70,8 @@ ort = { workspace = true, optional = true, features = ["coreml"] }
 # has the provider. The shipped Windows bundle links Microsoft's CPU build
 # instead, so there it runs on the CPU; cutsub-vision's manifest says why.
 [target.'cfg(target_os = "windows")'.dependencies]
-libloading = "0.8"
-winreg = "0.55"
+libloading = "0.9"
+winreg = "0.56"
 ort = { workspace = true, optional = true, features = ["directml"] }
 
 [features]
