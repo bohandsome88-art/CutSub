@@ -1,4 +1,4 @@
-> Fork note: For this fork's Windows **0.2.13** source, portable ZIP and setup EXE, see the [current English README](../README.md) and [fork release](https://github.com/bohandsome88-art/CutSub/releases/tag/v0.2.13). The translation below describes upstream and does not include all fork changes.
+> Fork note: The current fork release is **1.0.0**. For this fork's Windows source, portable ZIP and setup EXE, see the [current English README](../README.md) and [fork release](https://github.com/bohandsome88-art/CutSub/releases/tag/v1.0.0). The translation below describes upstream and does not include all fork changes.
 
 <p align="center">
   <img src="https://cdn.jsdelivr.net/gh/jub0t/Concat@main/assets/concat-mark-dark.png" alt="CutSub" width="100" />
@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/github/downloads/jub0t/concat/total?style=flat&logo=github&logoColor=F8F8F8&label=Downloads&labelColor=212123&color=0568FD" alt="Total Downloads" /></a>
   <a href="https://github.com/jub0t/Concat/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jub0t/Concat/ci.yml?style=flat&logo=githubactions&logoColor=F8F8F8&label=Build&labelColor=000000" alt="Build Status" /></a>
-  <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/badge/Version-0.2.13-0568FD?style=flat&logo=semver&logoColor=F8F8F8&labelColor=212123" alt="CutSub Version 0.2.13" /></a>
+  <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/badge/Version-1.0.0-0568FD?style=flat&logo=semver&logoColor=F8F8F8&labelColor=212123" alt="CutSub Version 1.0.0" /></a>
   <a href="https://discord.gg/DVuPfpXfqP"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=flat&logo=discord&logoColor=F8F8F8&labelColor=000000" alt="Join CutSub Discord" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-0568FD?style=flat&logo=gnu&logoColor=F8F8F8&labelColor=212123" alt="License: AGPL-3.0-or-later" /></a>
 </p>

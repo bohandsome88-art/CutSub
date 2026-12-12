@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/github/downloads/bohandsome88-art/CutSub/total?style=flat&logo=github&logoColor=F8F8F8&label=Downloads&labelColor=212123&color=0568FD" alt="Total Downloads" /></a>
   <a href="https://github.com/bohandsome88-art/CutSub/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bohandsome88-art/CutSub/ci.yml?style=flat&logo=githubactions&logoColor=F8F8F8&label=Build&labelColor=000000" alt="Build Status" /></a>
-  <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/badge/Version-0.2.13-0568FD?style=flat&logo=semver&logoColor=F8F8F8&labelColor=212123" alt="CutSub Version 0.2.13" /></a>
+  <a href="https://github.com/bohandsome88-art/CutSub/releases"><img src="https://img.shields.io/badge/Version-1.0.0-0568FD?style=flat&logo=semver&logoColor=F8F8F8&labelColor=212123" alt="CutSub Version 1.0.0" /></a>
   <a href="https://discord.gg/DVuPfpXfqP"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=flat&logo=discord&logoColor=F8F8F8&labelColor=000000" alt="Join CutSub Discord" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-0568FD?style=flat&logo=gnu&logoColor=F8F8F8&labelColor=212123" alt="License: AGPL-3.0-or-later" /></a>
 </p>
@@ -44,7 +44,7 @@
 </div>
 
 
-> This is [bohandsome88-art's CutSub fork](https://github.com/bohandsome88-art/CutSub), based on [upstream Concat](https://github.com/jub0t/Concat) by Jareer Abdullah. The first fork release keeps version **0.2.13**. Use this fork's [releases](https://github.com/bohandsome88-art/CutSub/releases) and [issue tracker](https://github.com/bohandsome88-art/CutSub/issues); community, sponsor and history links below refer to upstream. See [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the original licensing and attribution.
+> This is [bohandsome88-art's CutSub fork](https://github.com/bohandsome88-art/CutSub), based on [upstream Concat](https://github.com/jub0t/Concat) by Jareer Abdullah. The current Windows release is **1.0.0**. Use this fork's [releases](https://github.com/bohandsome88-art/CutSub/releases) and [issue tracker](https://github.com/bohandsome88-art/CutSub/issues); community, sponsor and history links below refer to upstream. See [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the original licensing and attribution.
 
 ## About
 
@@ -83,9 +83,9 @@ Everything runs on your machine. Install it, drop in footage, cut. The AI models
 
 Download this fork from [GitHub Releases](https://github.com/bohandsome88-art/CutSub/releases):
 
-- **Windows installer:** run `CutSub-0.2.13-windows-x86_64-setup.exe` and follow the setup steps.
-- **Windows portable:** extract the entire `CutSub-0.2.13-windows-x86_64-portable.zip` to a writable folder, then run `cutsub.exe`. Keep the supplied files together; settings stay in the portable folder.
-- **Complete source:** download `CutSub-0.2.13-source.zip` or browse this repository. Build instructions are below.
+- **Windows installer:** run `CutSub-1.0.0-windows-x86_64-setup.exe` and follow the setup steps.
+- **Windows portable:** extract the entire `CutSub-1.0.0-windows-x86_64-portable.zip` to a writable folder, then run `cutsub.exe`. Keep the supplied files together; settings stay in the portable folder.
+- **Complete source:** download `CutSub-1.0.0-source.zip` or browse this repository. Build instructions are below.
 
 This fork release packages Windows x86_64. The platform list below describes upstream support. CutSub is in **beta**; [report problems with this fork here](https://github.com/bohandsome88-art/CutSub/issues).
 

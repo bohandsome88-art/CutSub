@@ -29,8 +29,8 @@ import { ContextMenu, MenuMetrics, MenuRow } from "../primitives/context-menu.sl
 // a real monitor spends plenty of its time in.
 //
 // The stage sits on a canvas, not in a frame. Fitted by default, and it
-// follows the pane while it is; but a wheel pans it, a ctrl or cmd wheel
-// zooms it about the pointer, an alt drag or a middle drag anywhere moves
+// follows the pane while it is; a ctrl or cmd wheel zooms it about the
+// pointer, an alt drag or a middle drag anywhere moves
 // it - as does a plain drag on the well, where there is nothing to select -
 // and from then on it stays where it was put until it is fitted again: the
 // picker in the tray, or a double-click on the well. A pane squeezed into
@@ -958,11 +958,6 @@ export component PreviewPane inherits Rectangle {
             public function zoom-to(scale: float) {
                 self.zoom-about(scale / self.scale, self.width / 2, self.height / 2);
             }
-            public function pan-by(dx: length, dy: length) {
-                self.unfit();
-                self.pan-x = self.shown-x + dx;
-                self.pan-y = self.shown-y + dy;
-            }
             public function grab(x: length, y: length) {
                 self.unfit();
                 self.grab-x = self.shown-x;
@@ -992,13 +987,7 @@ export component PreviewPane inherits Rectangle {
                             self.mouse-x, self.mouse-y);
                         return EventResult.accept;
                     }
-                    // Both axes pan. A wheel with no horizontal axis of its
-                    // own pans sideways with shift, as it does everywhere.
-                    if (event.modifiers.shift && event.delta-x == 0px) {
-                        viewport.pan-by(event.delta-y, 0px);
-                    } else {
-                        viewport.pan-by(event.delta-x, event.delta-y);
-                    }
+                    // Ordinary scrolling keeps the view fixed and stays in this pane.
                     return EventResult.accept;
                 }
                 pointer-event(event) => {

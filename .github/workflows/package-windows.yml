@@ -6,7 +6,7 @@ on:
       tag:
         description: Existing draft release tag
         required: true
-        default: v0.2.13
+        default: v1.0.0
       portable_sha256:
         description: SHA-256 of the verified portable ZIP
         required: true

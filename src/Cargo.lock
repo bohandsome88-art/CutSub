@@ -1385,7 +1385,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "cutsub"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-api",
  "cutsub-core",
@@ -1423,7 +1423,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-api"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "cutsub-core",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-cli"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "clap",
  "cutsub-api",
@@ -1459,11 +1459,11 @@ dependencies = [
 
 [[package]]
 name = "cutsub-core"
-version = "0.2.13"
+version = "1.0.0"
 
 [[package]]
 name = "cutsub-corpus"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "cutsub-api",
@@ -1480,7 +1480,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-doc"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "proptest-state-machine",
@@ -1492,7 +1492,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-effects"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-core",
  "naga",
@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-export"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-core",
  "cutsub-doc",
@@ -1520,7 +1520,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-host"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cpal",
  "cutsub-core",
@@ -1555,7 +1555,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-log"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "log",
  "windows-sys 0.61.2",
@@ -1563,7 +1563,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-mcp"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-api",
  "cutsub-doc",
@@ -1574,7 +1574,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-media"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-core",
  "cutsub-stretch",
@@ -1588,7 +1588,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-mobile"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "android_logger",
  "cutsub-api",
@@ -1613,7 +1613,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-render"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "ash",
  "cutsub-core",
@@ -1630,14 +1630,14 @@ dependencies = [
 
 [[package]]
 name = "cutsub-sched"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "log",
 ]
 
 [[package]]
 name = "cutsub-server"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-api",
  "getrandom 0.3.4",
@@ -1648,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-speech"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1680,14 +1680,14 @@ dependencies = [
 
 [[package]]
 name = "cutsub-stretch"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "cutsub-text"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "fontdb 0.23.0",
  "memmap2",
@@ -1702,7 +1702,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-translation"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "html-escape",
  "regex",
@@ -1713,7 +1713,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-vision"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-core",
  "cutsub-doc",
@@ -1724,7 +1724,7 @@ dependencies = [
 
 [[package]]
 name = "cutsub-worker"
-version = "0.2.13"
+version = "1.0.0"
 dependencies = [
  "cutsub-core",
  "log",
